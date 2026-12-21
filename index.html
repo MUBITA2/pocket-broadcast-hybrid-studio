@@ -7,30 +7,213 @@
   <title>Pocket Broadcast Hybrid Studio</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-
   <div id="studio-app">
-    <header class="topbar">
-      <h1>POCKET BROADCAST</h1>
-      <span class="studio-label">HYBRID STUDIO</span>
-    </header>
 
-    <main class="studio-main">
-      <section class="welcome-panel">
-        <p class="eyebrow">PRODUCTION ENVIRONMENT</p>
-        <h2>Your Broadcast Control Room</h2>
-        <p>Professional television production and modern live streaming in one studio.</p>
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>POCKET</h1>
+        <span>BROADCAST STUDIO</span>
+      </div>
+
+      <nav class="studio-navigation">
+        <a href="#overview" class="nav-link active">Overview</a>
+        <a href="#production" class="nav-link">Production</a>
+        <a href="#cameras" class="nav-link">Camera Sources</a>
+        <a href="#audio" class="nav-link">Audio Mixer</a>
+        <a href="#graphics" class="nav-link">Graphics</a>
+        <a href="#broadcast" class="nav-link">Broadcast</a>
+        <a href="#recordings" class="nav-link">Recordings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        Studio System Ready
+      </div>
+    </aside>
+
+    <main class="workspace">
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">HYBRID BROADCAST ENVIRONMENT</p>
+          <h2>Studio Control Room</h2>
+        </div>
+        <div class="system-status">
+          <span class="status-dot"></span>
+          System Online
+        </div>
+      </header>
+
+      <section id="overview" class="dashboard-section">
+        <div class="welcome-panel">
+          <p class="eyebrow">WELCOME TO YOUR STUDIO</p>
+          <h2>Control Every Production.</h2>
+          <p>Manage television production, live streaming and media operations from one workspace.</p>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Camera Sources</span>
+            <strong>0 / 4</strong>
+            <small>Waiting for connections</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Active Scene</span>
+            <strong>Scene 01</strong>
+            <small>Default production scene</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Audio System</span>
+            <strong>Standby</strong>
+            <small>Mixer not activated</small>
+          </article>
+
+          <article class="stat-card">
+            <span>Broadcast</span>
+            <strong>Offline</strong>
+            <small>No active transmission</small>
+          </article>
+        </div>
       </section>
 
-      <section class="workspace-panel">
-        <h2>Studio Workspace</h2>
-        <p>Your production workspace will appear here.</p>
+      <section id="production" class="production-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LIVE PRODUCTION</p>
+            <h2>Production Switcher</h2>
+          </div>
+          <span class="live-indicator">STANDBY</span>
+        </div>
+
+        <div class="monitor-grid">
+          <div class="monitor-panel">
+            <div class="panel-heading">
+              <h3>PROGRAM</h3>
+              <span>ON AIR OUTPUT</span>
+            </div>
+            <div class="monitor-screen program-screen">
+              <span>PROGRAM OUTPUT</span>
+              <small>Nothing is currently on air</small>
+            </div>
+          </div>
+
+          <div class="monitor-panel">
+            <div class="panel-heading">
+              <h3>PREVIEW</h3>
+              <span>NEXT SOURCE</span>
+            </div>
+            <div class="monitor-screen preview-screen">
+              <span>PREVIEW MONITOR</span>
+              <small>Select a source to preview</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="switcher-controls">
+          <button id="take-button" class="control-button take-button">
+            TAKE
+          </button>
+
+          <button id="transition-button" class="control-button">
+            TRANSITION
+          </button>
+
+          <span id="switcher-message">Switcher ready</span>
+        </div>
       </section>
+
+      <section id="cameras" class="equipment-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">VIDEO INPUTS</p>
+            <h2>Camera Sources</h2>
+          </div>
+        </div>
+
+        <div class="equipment-grid">
+          <article class="equipment-card">
+            <h3>Camera 01</h3>
+            <p>Primary camera input</p>
+            <span class="equipment-status">Disconnected</span>
+          </article>
+
+          <article class="equipment-card">
+            <h3>Camera 02</h3>
+            <p>Secondary camera input</p>
+            <span class="equipment-status">Disconnected</span>
+          </article>
+
+          <article class="equipment-card">
+            <h3>Camera 03</h3>
+            <p>Additional camera input</p>
+            <span class="equipment-status">Disconnected</span>
+          </article>
+
+          <article class="equipment-card">
+            <h3>Camera 04</h3>
+            <p>External media input</p>
+            <span class="equipment-status">Disconnected</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="audio" class="equipment-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SOUND CONTROL</p>
+            <h2>Audio Mixer</h2>
+          </div>
+        </div>
+        <div class="placeholder-panel">
+          Audio mixing controls will be developed in the audio system stage.
+        </div>
+      </section>
+
+      <section id="graphics" class="equipment-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">VISUAL PRODUCTION</p>
+            <h2>Graphics & Overlays</h2>
+          </div>
+        </div>
+        <div class="placeholder-panel">
+          Titles, lower thirds and visual overlays will be developed here.
+        </div>
+      </section>
+
+      <section id="broadcast" class="equipment-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TRANSMISSION CONTROL</p>
+            <h2>Broadcast Centre</h2>
+          </div>
+        </div>
+        <div class="placeholder-panel">
+          Streaming and broadcast connections will be developed here.
+        </div>
+      </section>
+
+      <section id="recordings" class="equipment-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MEDIA MANAGEMENT</p>
+            <h2>Recording Management</h2>
+          </div>
+        </div>
+        <div class="placeholder-panel">
+          Recording and saved media management will be developed here.
+        </div>
+      </section>
+
+      <footer>
+        Pocket Broadcast Hybrid Studio · Version 1.0
+      </footer>
+
     </main>
-
-    <footer>
-      <p>Pocket Broadcast Hybrid Studio · Version 1.0</p>
-    </footer>
   </div>
 
   <script src="script.js"></script>

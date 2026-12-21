@@ -1,40 +1,65 @@
-// Pocket Broadcast Hybrid Studio
-// Stage 1: Application foundation
-
 "use strict";
 
+// POCKET BROADCAST HYBRID STUDIO
+// Stage 2: Studio interface interactions
+
 const PocketBroadcast = {
-  name: "Pocket Broadcast Hybrid Studio",
   version: "1.0",
 
-  status: {
-    studio: "Ready",
-    production: "Standby",
-    broadcast: "Offline",
-    recording: "Inactive"
-  },
-
   initialize() {
-    console.log(`${this.name} v${this.version}`);
+    console.log("Pocket Broadcast Hybrid Studio initialized.");
 
-    this.displayWelcomeMessage();
-    this.checkStudioEnvironment();
+    this.setupNavigation();
+    this.setupSwitcher();
+
+    console.log("Studio controls are ready.");
   },
 
-  displayWelcomeMessage() {
-    console.log("Welcome to your new hybrid broadcasting studio.");
-    console.log("Television production and live streaming will work together here.");
+  // NAVIGATION SYSTEM
+  setupNavigation() {
+    const links = document.querySelectorAll(".nav-link");
+
+    links.forEach(link => {
+      link.addEventListener("click", () => {
+        links.forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
   },
 
-  checkStudioEnvironment() {
-    const app = document.getElementById("studio-app");
+  // PRODUCTION SWITCHER
+  setupSwitcher() {
+    const takeButton = document.getElementById("take-button");
+    const transitionButton = document.getElementById("transition-button");
 
-    if (!app) {
-      console.error("Studio interface could not be found.");
+    const message = document.getElementById("switcher-message");
+    const programScreen = document.querySelector(".program-screen");
+    const previewScreen = document.querySelector(".preview-screen");
+
+    if (!takeButton || !transitionButton || !message) {
+      console.error("Switcher controls could not be found.");
       return;
     }
 
-    console.log("Studio interface loaded successfully.");
+    takeButton.addEventListener("click", () => {
+      const programContent = programScreen.innerHTML;
+
+      programScreen.innerHTML = previewScreen.innerHTML;
+      previewScreen.innerHTML = programContent;
+
+      message.textContent = "Preview and Program switched.";
+    });
+
+    transitionButton.addEventListener("click", () => {
+      message.textContent = "Transition activated.";
+
+      programScreen.style.transition = "opacity 0.5s ease";
+      programScreen.style.opacity = "0.4";
+
+      setTimeout(() => {
+        programScreen.style.opacity = "1";
+      }, 500);
+    });
   }
 };
 

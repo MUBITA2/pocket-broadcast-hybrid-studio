@@ -1,0 +1,138 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --background: #080d18;
+  --surface: #111a2b;
+  --surface-light: #19253a;
+  --border: #293750;
+  --text: #f4f7ff;
+  --muted: #9baac1;
+  --accent: #38bdf8;
+  --purple: #8b5cf6;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+#studio-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  min-height: 75px;
+  padding: 18px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+
+.studio-label {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.studio-main {
+  width: min(1100px, 92%);
+  margin: 45px auto;
+  flex: 1;
+}
+
+.welcome-panel {
+  padding: 40px;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(120deg, #172b49, #251b45);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.welcome-panel h2 {
+  font-size: clamp(25px, 5vw, 38px);
+  margin-bottom: 12px;
+}
+
+.welcome-panel p:last-child {
+  color: #c2cce0;
+  max-width: 650px;
+}
+
+.workspace-panel {
+  margin-top: 25px;
+  padding: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.workspace-panel h2 {
+  margin-bottom: 8px;
+}
+
+.workspace-panel p {
+  color: var(--muted);
+}
+
+footer {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 16px 4%;
+  }
+
+  .topbar h1 {
+    font-size: 15px;
+  }
+
+  .studio-label {
+    font-size: 10px;
+  }
+
+  .studio-main {
+    margin: 25px auto;
+  }
+
+  .welcome-panel {
+    padding: 25px;
+  }
+
+  .workspace-panel {
+    padding: 22px;
+  }
+}

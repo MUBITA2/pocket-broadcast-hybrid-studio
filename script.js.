@@ -1,3 +1,4 @@
+here
 "use strict";
 
 // POCKET BROADCAST HYBRID STUDIO
@@ -31,13 +32,18 @@ const PocketBroadcast = {
   setupSwitcher() {
     const takeButton = document.getElementById("take-button");
     const transitionButton = document.getElementById("transition-button");
-
     const message = document.getElementById("switcher-message");
     const programScreen = document.querySelector(".program-screen");
     const previewScreen = document.querySelector(".preview-screen");
 
-    if (!takeButton || !transitionButton || !message) {
-      console.error("Switcher controls could not be found.");
+    if (
+      !takeButton ||
+      !transitionButton ||
+      !message ||
+      !programScreen ||
+      !previewScreen
+    ) {
+      console.error("Switcher controls or monitors could not be found.");
       return;
     }
 

@@ -12,7 +12,7 @@ const PocketBroadcast = {
 
     this.setupNavigation();
     this.setupSwitcher();
-
+    this.setupCamera();
     console.log("Studio controls are ready.");
   },
 
@@ -65,6 +65,51 @@ const PocketBroadcast = {
       setTimeout(() => {
         programScreen.style.opacity = "1";
       }, 500);
+    });
+  },
+    // CAMERA 01 SYSTEM
+  setupCamera() {
+    const video = document.getElementById("camera-preview");
+    const message = document.getElementById("camera-message");
+    const startButton = document.getElementById("start-camera");
+    const stopButton = document.getElementById("stop-camera");
+    const status = document.getElementById("camera-1-status");
+    
+
+    if (!video || !message || !startButton || !stopButton || !status) {
+      console.error("Camera controls could not be found.");
+      return;
+    }
+
+    let cameraStream = null;
+    
+
+    startButton.addEventListener("click", async () => {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+
+        video.srcObject = cameraStream;
+        message.textContent = "Camera 01 is connected.";
+        status.textContent = "CONNECTED";
+      } catch (error) {
+        message.textContent = "Camera access failed. Please check permission.";
+        status.textContent = "ERROR";
+        console.error(error);
+      }
+    });
+
+    stopButton.addEventListener("click", () => {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+
+      video.srcObject = null;
+      message.textContent = "Camera is stopped.";
+      status.textContent = "DISCONNECTED";
     });
   }
 };

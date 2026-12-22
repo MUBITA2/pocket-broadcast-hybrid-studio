@@ -125,41 +125,37 @@
           <span id="switcher-message">Switcher ready</span>
         </div>
       </section>
+<section id="cameras" class="equipment-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">VIDEO INPUTS</p>
+      <h2>Camera Sources</h2>
+    </div>
+  </div>
 
-      <section id="cameras" class="equipment-section">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">VIDEO INPUTS</p>
-            <h2>Camera Sources</h2>
-          </div>
-        </div>
+  <div class="monitor-panel">
+    <div class="panel-heading">
+      <h3>CAMERA 01</h3>
+      <span id="camera-1-status">DISCONNECTED</span>
+    </div>
 
-        <div class="equipment-grid">
-          <article class="equipment-card">
-            <h3>Camera 01</h3>
-            <p>Primary camera input</p>
-            <span class="equipment-status">Disconnected</span>
-          </article>
+    <video id="camera-preview" autoplay playsinline muted
+      style="width:100%; background:#000; border-radius:10px;">
+    </video>
 
-          <article class="equipment-card">
-            <h3>Camera 02</h3>
-            <p>Secondary camera input</p>
-            <span class="equipment-status">Disconnected</span>
-          </article>
+    <p id="camera-message">Camera is waiting to connect.</p>
 
-          <article class="equipment-card">
-            <h3>Camera 03</h3>
-            <p>Additional camera input</p>
-            <span class="equipment-status">Disconnected</span>
-          </article>
+    <div class="switcher-controls">
+      <button id="start-camera" class="control-button take-button">
+        START CAMERA
+      </button>
 
-          <article class="equipment-card">
-            <h3>Camera 04</h3>
-            <p>External media input</p>
-            <span class="equipment-status">Disconnected</span>
-          </article>
-        </div>
-      </section>
+      <button id="stop-camera" class="control-button">
+        STOP CAMERA
+      </button>
+    </div>
+  </div>
+</section>
 
       <section id="audio" class="equipment-section">
         <div class="section-heading">

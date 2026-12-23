@@ -82,60 +82,79 @@ setupSwitcher() {
   });
 },
   
-    
+   
   // CAMERA 01 SYSTEM
   setupCamera() {
     const video = document.getElementById("camera-preview");
     const message = document.getElementById("camera-message");
     const startButton = document.getElementById("start-camera");
+    const switchButton = document.getElementById("switch-camera");
     const stopButton = document.getElementById("stop-camera");
     const status = document.getElementById("camera-1-status");
     const previewScreen = document.querySelector(".preview-screen");
 
-    if (
-      !video ||
-      !message ||
-      !startButton ||
-      !stopButton ||
-      !status ||
-      !previewScreen
-    ) {
-      console.error("Camera controls or Preview monitor could not be found.");
+    if (!video || !message || !startButton || !switchButton ||
+        !stopButton || !status || !previewScreen) {
+      console.error("Camera controls could not be found.");
       return;
     }
 
     let cameraStream = null;
+    let facingMode = "environment";
+
+    async function startCamera() {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facingMode } },
+        audio: false
+      });
+
+      video.srcObject = cameraStream;
+
+      const previewVideo = document.createElement("video");
+      previewVideo.autoplay = true;
+      previewVideo.playsInline = true;
+      previewVideo.muted = true;
+      previewVideo.srcObject = cameraStream;
+      previewVideo.style.width = "100%";
+      previewVideo.style.height = "100%";
+      previewVideo.style.objectFit = "contain";
+
+      previewScreen.innerHTML = "";
+      previewScreen.appendChild(previewVideo);
+
+      message.textContent = facingMode === "environment"
+        ? "Rear camera connected."
+        : "Front camera connected.";
+
+      status.textContent = "CONNECTED";
+    }
 
     startButton.addEventListener("click", async () => {
       try {
-        if (cameraStream) {
-          return;
-        }
-
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: false
-        });
-
-        video.srcObject = cameraStream;
-
-        const previewVideo = document.createElement("video");
-        previewVideo.autoplay = true;
-        previewVideo.playsInline = true;
-        previewVideo.muted = true;
-        previewVideo.srcObject = cameraStream;
-        previewVideo.style.width = "100%";
-        previewVideo.style.height = "100%";
-        previewVideo.style.objectFit = "contain";
-
-        previewScreen.innerHTML = "";
-        previewScreen.appendChild(previewVideo);
-
-        message.textContent = "Camera 01 is connected.";
-        status.textContent = "CONNECTED";
-
+        if (cameraStream) return;
+        await startCamera();
       } catch (error) {
-        message.textContent = "Camera access failed. Please check permission.";
+        message.textContent = "Camera access failed. Check permission.";
+        status.textContent = "ERROR";
+        console.error(error);
+      }
+    });
+
+    switchButton.addEventListener("click", async () => {
+      if (!cameraStream) {
+        message.textContent = "Start the camera first.";
+        return;
+      }
+
+      try {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+
+        facingMode = facingMode === "environment" ? "user" : "environment";
+
+        await startCamera();
+      } catch (error) {
+        message.textContent = "Could not switch camera. Try again.";
         status.textContent = "ERROR";
         console.error(error);
       }
@@ -152,16 +171,9 @@ setupSwitcher() {
 
       message.textContent = "Camera is stopped.";
       status.textContent = "DISCONNECTED";
+      facingMode = "environment";
     });
-  },
-
-  
-
-    
-
-
-    
-  
+  },  
 };
 
 document.addEventListener("DOMContentLoaded", () => {

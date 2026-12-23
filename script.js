@@ -67,9 +67,8 @@ setupSwitcher() {
     programScreen.innerHTML = "";
     programScreen.appendChild(programVideo);
 
-    message.textContent = "Camera 01 is now LIVE on Program.";
+    message.textContent = "Selected source is now LIVE on Program.";
   });
-
   transitionButton.addEventListener("click", () => {
     message.textContent = "Transition activated.";
 
@@ -241,7 +240,7 @@ setupSwitcher() {
 
       message.textContent = "Camera 02 is now in Preview.";
     });
-
+  
     stopButton.addEventListener("click", () => {
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());

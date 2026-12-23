@@ -69,18 +69,37 @@ setupSwitcher() {
 
     message.textContent = "Selected source is now LIVE on Program.";
   });
-  transitionButton.addEventListener("click", () => {
-    message.textContent = "Transition activated.";
+    transitionButton.addEventListener("click", () => {
+    const previewVideo = previewScreen.querySelector("video");
+
+    if (!previewVideo || !previewVideo.srcObject) {
+      message.textContent = "Select a connected camera first.";
+      return;
+    }
+
+    message.textContent = "Transition in progress...";
 
     programScreen.style.transition = "opacity 0.5s ease";
-    programScreen.style.opacity = "0.4";
+    programScreen.style.opacity = "0";
 
     setTimeout(() => {
+      const programVideo = document.createElement("video");
+      programVideo.autoplay = true;
+      programVideo.playsInline = true;
+      programVideo.muted = true;
+      programVideo.srcObject = previewVideo.srcObject;
+      programVideo.style.width = "100%";
+      programVideo.style.height = "100%";
+      programVideo.style.objectFit = "contain";
+
+      programScreen.innerHTML = "";
+      programScreen.appendChild(programVideo);
       programScreen.style.opacity = "1";
+
+      message.textContent = "Transition completed. New source is LIVE.";
     }, 500);
   });
-},
-  
+  },
    
   // CAMERA 01 SYSTEM
   setupCamera() {

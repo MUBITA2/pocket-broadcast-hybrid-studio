@@ -36,7 +36,6 @@ setupSwitcher() {
   const message = document.getElementById("switcher-message");
   const programScreen = document.querySelector(".program-screen");
   const previewScreen = document.querySelector(".preview-screen");
-
   if (
     !takeButton ||
     !transitionButton ||
@@ -160,6 +159,7 @@ setupSwitcher() {
         console.error(error);
       }
     });
+ 
 
     stopButton.addEventListener("click", () => {
       if (cameraStream) {
@@ -182,9 +182,20 @@ setupSwitcher() {
     const startButton = document.getElementById("start-camera-2");
     const stopButton = document.getElementById("stop-camera-2");
     const message = document.getElementById("camera-2-message");
+    const previewButton = document.getElementById("preview-camera-2");   
+    const previewScreen = document.querySelector(".preview-screen");
     const status = document.getElementById("camera-2-status");
 
-    if (!video || !startButton || !stopButton || !message || !status) {
+   if (
+  !video ||
+  !startButton ||
+  !stopButton ||
+  !message ||
+  !status ||
+  !previewButton ||
+  !previewScreen
+) {
+   
       console.error("Camera 02 controls could not be found.");
       return;
     }
@@ -210,6 +221,26 @@ setupSwitcher() {
         console.error(error);
       }
     });
+    previewButton.addEventListener("click", () => {
+      if (!cameraStream || !cameraStream.active) {
+        message.textContent = "Connect Camera 02 before sending it to Preview.";
+        return;
+      }
+
+      const previewVideo = document.createElement("video");
+      previewVideo.autoplay = true;
+      previewVideo.playsInline = true;
+      previewVideo.muted = true;
+      previewVideo.srcObject = cameraStream;
+      previewVideo.style.width = "100%";
+      previewVideo.style.height = "100%";
+      previewVideo.style.objectFit = "contain";
+
+      previewScreen.innerHTML = "";
+      previewScreen.appendChild(previewVideo);
+
+      message.textContent = "Camera 02 is now in Preview.";
+    });
 
     stopButton.addEventListener("click", () => {
       if (cameraStream) {
@@ -221,6 +252,7 @@ setupSwitcher() {
       message.textContent = "Camera 02 is stopped.";
       status.textContent = "DISCONNECTED";
     });
+   
   },
 };
 

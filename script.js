@@ -216,39 +216,10 @@ const PocketBroadcast = {
     startButton.addEventListener("click", async () => {
       try {
         if (cameraStream) return;
-
-        const firstStream = document.getElementById("camera-preview").srcObject;
-
-if (!firstStream || !firstStream.active) {
-  message.textContent = "Start Camera 01 first.";
-  return;
-}
-
-const firstId = firstStream.getVideoTracks()[0]?.getSettings().deviceId;
-
-if (!firstId) {
-  message.textContent = "Could not identify Camera 01.";
-  return;
-}
-
-const secondStream = await navigator.mediaDevices.getUserMedia({
-  video: { facingMode: { exact: "user" } },
+cameraStream = await navigator.mediaDevices.getUserMedia({
+  video: { facingMode: { ideal: "user" } },
   audio: false
 });
-
-const secondId = secondStream.getVideoTracks()[0]?.getSettings().deviceId;
-
-if (!secondId || secondId === firstId) {
-  secondStream.getTracks().forEach(track => track.stop());
-  message.textContent = "A separate camera could not be confirmed.";
-  status.textContent = "ERROR";
-  return;
-}
-
-cameraStream = secondStream;
-        
-         
-  
 
         video.srcObject = cameraStream;
         message.textContent = "Camera 02 is connected.";

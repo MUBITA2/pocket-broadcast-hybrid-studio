@@ -140,41 +140,41 @@ const PocketBroadcast = {
       status.textContent = "CONNECTED";
     }
 
-    startButton.addEventListener("click", async () => {
+     startButton.addEventListener("click", async () => {
       try {
         if (cameraStream) return;
+        document.getElementById("stop-camera-2").click();
         await startCamera();
       } catch (error) {
-        message.textContent = "Camera access failed. Check permission.";
+        message.textContent = `Camera 01: ${error.name} — ${error.message}`;
         status.textContent = "ERROR";
         console.error(error);
       }
     });
-switchButton.addEventListener("click", async () => {
-  if (!cameraStream) {
-    message.textContent = "Start the camera first.";
-    return;
-  }
 
-  switchButton.disabled = true;
-  try {
-    document.getElementById("stop-camera-2").click();
+    switchButton.addEventListener("click", async () => {
+      if (!cameraStream) {
+        message.textContent = "Start the camera first.";
+        return;
+      }
 
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
-    video.srcObject = null;
-    status.textContent = "DISCONNECTED";
+      switchButton.disabled = true;
+      try {
+        document.getElementById("stop-camera-2").click();
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        video.srcObject = null;
+        status.textContent = "DISCONNECTED";
 
-    facingMode = facingMode === "environment" ? "user" : "environment";
-    await startCamera();
-  } catch (error) {
-    message.textContent = `Could not switch: ${error.name} — ${error.message}`;
-    status.textContent = "ERROR";
-  } finally {
-    switchButton.disabled = false;
-  }
-});
- 
+        facingMode = facingMode === "environment" ? "user" : "environment";
+        await startCamera();
+      } catch (error) {
+        message.textContent = `Could not switch: ${error.name} — ${error.message}`;
+        status.textContent = "ERROR";
+      } finally {
+        switchButton.disabled = false;
+      }
+    });
 
     stopButton.addEventListener("click", () => {
       if (cameraStream) {

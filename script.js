@@ -150,26 +150,30 @@ const PocketBroadcast = {
         console.error(error);
       }
     });
+switchButton.addEventListener("click", async () => {
+  if (!cameraStream) {
+    message.textContent = "Start the camera first.";
+    return;
+  }
 
-    switchButton.addEventListener("click", async () => {
-      if (!cameraStream) {
-        message.textContent = "Start the camera first.";
-        return;
-      }
+  switchButton.disabled = true;
+  try {
+    document.getElementById("stop-camera-2").click();
 
-      try {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+    video.srcObject = null;
+    status.textContent = "DISCONNECTED";
 
-        facingMode = facingMode === "environment" ? "user" : "environment";
-
-        await startCamera();
-      } catch (error) {
-        message.textContent = "Could not switch camera. Try again.";
-        status.textContent = "ERROR";
-        console.error(error);
-      }
-    });
+    facingMode = facingMode === "environment" ? "user" : "environment";
+    await startCamera();
+  } catch (error) {
+    message.textContent = `Could not switch: ${error.name} — ${error.message}`;
+    status.textContent = "ERROR";
+  } finally {
+    switchButton.disabled = false;
+  }
+});
  
 
     stopButton.addEventListener("click", () => {

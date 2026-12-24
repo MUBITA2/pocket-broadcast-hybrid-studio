@@ -255,7 +255,7 @@ cameraStream = secondStream;
         status.textContent = "CONNECTED";
 
       } catch (error) {
-        message.textContent = "Camera 02 access failed.";
+        message.textContent = `Camera 02: ${error.name} — ${error.message}`;
         status.textContent = "ERROR";
         console.error(error);
       }

@@ -30,75 +30,68 @@ const PocketBroadcast = {
   },
 
   // PRODUCTION SWITCHER
-setupSwitcher() {
-  const takeButton = document.getElementById("take-button");
-  const transitionButton = document.getElementById("transition-button");
-  const message = document.getElementById("switcher-message");
-  const programScreen = document.querySelector(".program-screen");
-  const previewScreen = document.querySelector(".preview-screen");
-  if (
-    !takeButton ||
-    !transitionButton ||
-    !message ||
-    !programScreen ||
-    !previewScreen
-  ) {
-    console.error("Switcher controls or monitors could not be found.");
-    return;
-  }
+  setupSwitcher() {
+    const takeButton = document.getElementById("take-button");
+    const transitionButton = document.getElementById("transition-button");
+    const message = document.getElementById("switcher-message");
+    const programScreen = document.querySelector(".program-screen");
+    const previewScreen = document.querySelector(".preview-screen");
 
-  takeButton.addEventListener("click", () => {
-    const previewVideo = previewScreen.querySelector("video");
-
-    if (!previewVideo || !previewVideo.srcObject) {
-      message.textContent = "Select a connected camera first.";
+    if (!takeButton || !transitionButton || !message ||
+        !programScreen || !previewScreen) {
+      console.error("Switcher controls or monitors could not be found.");
       return;
     }
 
-    const programVideo = document.createElement("video");
-    programVideo.autoplay = true;
-    programVideo.playsInline = true;
-    programVideo.muted = true;
-    programVideo.srcObject = previewVideo.srcObject;
-    programVideo.style.width = "100%";
-    programVideo.style.height = "100%";
-    programVideo.style.objectFit = "contain";
+    let switching = false;
 
-    programScreen.innerHTML = "";
-    programScreen.appendChild(programVideo);
+    const switchSource = (animated = false) => {
+      if (switching) return;
 
-    message.textContent = "Selected source is now LIVE on Program.";
-  });
-    transitionButton.addEventListener("click", () => {
-    const previewVideo = previewScreen.querySelector("video");
+      const stream = previewScreen.querySelector("video")?.srcObject;
 
-    if (!previewVideo || !previewVideo.srcObject) {
-      message.textContent = "Select a connected camera first.";
-      return;
-    }
+      if (!stream || !stream.active) {
+        message.textContent = "Select a connected camera first.";
+        return;
+      }
 
-    message.textContent = "Transition in progress...";
+      switching = true;
 
-    programScreen.style.transition = "opacity 0.5s ease";
-    programScreen.style.opacity = "0";
+      const activateProgram = () => {
+        if (!stream.active) {
+          programScreen.style.opacity = "1";
+          message.textContent = "Camera disconnected. Select a source.";
+          switching = false;
+          return;
+        }
 
-    setTimeout(() => {
-      const programVideo = document.createElement("video");
-      programVideo.autoplay = true;
-      programVideo.playsInline = true;
-      programVideo.muted = true;
-      programVideo.srcObject = previewVideo.srcObject;
-      programVideo.style.width = "100%";
-      programVideo.style.height = "100%";
-      programVideo.style.objectFit = "contain";
+        const programVideo = document.createElement("video");
+        programVideo.autoplay = true;
+        programVideo.playsInline = true;
+        programVideo.muted = true;
+        programVideo.srcObject = stream;
+        programVideo.style.width = "100%";
+        programVideo.style.height = "100%";
+        programVideo.style.objectFit = "contain";
 
-      programScreen.innerHTML = "";
-      programScreen.appendChild(programVideo);
-      programScreen.style.opacity = "1";
+        programScreen.replaceChildren(programVideo);
+        programScreen.style.opacity = "1";
+        message.textContent = "Source is LIVE on Program.";
+        switching = false;
+      };
 
-      message.textContent = "Transition completed. New source is LIVE.";
-    }, 500);
-  });
+      if (animated) {
+        message.textContent = "Transition in progress...";
+        programScreen.style.transition = "opacity 0.5s ease";
+        programScreen.style.opacity = "0";
+        setTimeout(activateProgram, 500);
+      } else {
+        activateProgram();
+      }
+    };
+
+    takeButton.addEventListener("click", () => switchSource(false));
+    transitionButton.addEventListener("click", () => switchSource(true));
   },
    
   // CAMERA 01 SYSTEM

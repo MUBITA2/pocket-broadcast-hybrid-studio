@@ -160,7 +160,7 @@ const PocketBroadcast = {
 
       switchButton.disabled = true;
       try {
-        document.getElementById("stop-camera-2").click();
+       
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
         video.srcObject = null;

@@ -228,11 +228,18 @@
         </div>
         <div class="audio-mixer">
   <h3>AUDIO MIXER</h3>
+<label for="audio-volume-1">Camera 01 — Microphone</label>
+<input id="audio-volume-1" type="range"
+       min="0" max="100" value="100">
 
-  <label for="audio-volume-1">Camera 01 — Microphone</label>
-  <input id="audio-volume-1" type="range"
-         min="0" max="100" value="100">
-  <button id="audio-mute-1" type="button">Mute</button>
+<button id="start-microphone" type="button">
+  Connect Microphone
+</button>
+
+<button id="audio-mute-1" type="button">Unmute</button>
+
+<p id="microphone-status">Microphone disconnected</p>
+
 
   <label for="audio-volume-2">Camera 02 — Video</label>
   <input id="audio-volume-2" type="range"

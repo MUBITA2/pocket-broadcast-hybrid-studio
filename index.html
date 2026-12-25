@@ -108,6 +108,18 @@
           <label for="transition-duration">Duration (seconds)</label>
 <input id="transition-duration" type="number"
        min="0.1" max="5" step="0.1" value="0.5">
+          <label for="auto-swap-interval">Auto Swap Interval (seconds)</label>
+<input
+  id="auto-swap-interval"
+  type="number"
+  min="1"
+  max="60"
+  step="1"
+  value="3"
+>
+
+<button id="start-auto-swap" type="button">Start Auto Swap</button>
+<button id="stop-auto-swap" type="button">Stop Auto Swap</button>
           <span id="switcher-message">Switcher ready</span>
         </div>
       </section>
@@ -118,6 +130,8 @@
             <h2>Camera Sources</h2>
           </div>
         </div>
+
+
 
         <div class="monitor-panel">
           <div class="panel-heading">

@@ -35,12 +35,13 @@ const PocketBroadcast = {
     const takeButton = document.getElementById("take-button");
     const transitionButton = document.getElementById("transition-button");
     const dissolveButton = document.getElementById("dissolve-button");
+    const durationInput = document.getElementById("transition-duration");
     const message = document.getElementById("switcher-message");
     const programScreen = document.querySelector(".program-screen");
     const previewScreen = document.querySelector(".preview-screen");
 
     if (!takeButton || !transitionButton || !dissolveButton ||
-        !message || !programScreen || !previewScreen) return;
+        !durationInput || !message || !programScreen || !previewScreen) return;
 
     let switching = false;
 
@@ -50,6 +51,15 @@ const PocketBroadcast = {
         return Boolean(source.srcObject?.active || source.getAttribute("src"));
       }
       return source.tagName === "IMG" && Boolean(source.getAttribute("src"));
+    };
+
+    const getDuration = () => {
+      const value = durationInput.valueAsNumber;
+      const seconds = Number.isFinite(value)
+        ? Math.min(5, Math.max(0.1, value))
+        : 0.5;
+      durationInput.value = seconds.toFixed(1);
+      return Math.round(seconds * 1000);
     };
 
     const switchSource = (mode = "take") => {
@@ -63,6 +73,7 @@ const PocketBroadcast = {
         return;
       }
 
+      const duration = mode === "take" ? 0 : getDuration();
       switching = true;
 
       const finish = () => {
@@ -74,23 +85,21 @@ const PocketBroadcast = {
         }
 
         programScreen.replaceChildren(next);
-
-        if (current) {
+        if (current && isValidSource(current)) {
           previewScreen.replaceChildren(current);
         } else {
           previewScreen.textContent = "Select a source to preview.";
         }
 
         programScreen.style.opacity = "1";
-        message.textContent = current
-          ? "Sources swapped successfully."
-          : "Source is LIVE on Program.";
+        message.textContent = mode === "dissolve" && current
+          ? "Dissolve complete."
+          : current ? "Sources swapped successfully." : "Source is LIVE on Program.";
         switching = false;
       };
 
       if (mode === "dissolve" && current) {
         message.textContent = "Dissolve in progress...";
-
         const oldStyle = next.style.cssText;
         const oldPosition = programScreen.style.position;
         programScreen.style.position = "relative";
@@ -103,7 +112,7 @@ const PocketBroadcast = {
           objectFit: "contain",
           zIndex: "2",
           opacity: "0",
-          transition: "opacity 0.5s ease"
+          transition: `opacity ${duration}ms ease`
         });
 
         programScreen.appendChild(next);
@@ -113,24 +122,13 @@ const PocketBroadcast = {
         setTimeout(() => {
           next.style.cssText = oldStyle;
           programScreen.style.position = oldPosition;
-
-          if (!isValidSource(next) || !next.isConnected) {
-            message.textContent = "Source stopped. Select again.";
-            switching = false;
-            return;
-          }
-
-          programScreen.replaceChildren(next);
-          previewScreen.replaceChildren(current);
-          message.textContent = "Dissolve complete.";
-          switching = false;
-        }, 500);
-
+          finish();
+        }, duration);
       } else if (mode === "transition") {
         message.textContent = "Transition in progress...";
-        programScreen.style.transition = "opacity 0.5s ease";
+        programScreen.style.transition = `opacity ${duration}ms ease`;
         programScreen.style.opacity = "0";
-        setTimeout(finish, 500);
+        setTimeout(finish, duration);
       } else {
         finish();
       }

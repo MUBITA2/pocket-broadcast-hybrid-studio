@@ -16,14 +16,13 @@ const PocketBroadcast = {
         this.setupCamera04();
         this.setupAudioMixer();
     this.setupMicrophone();
-
-        console.log("Studio controls are ready.");
+    this.setupRecording();
+    console.log("Studio controls are ready.");
   },
 
   // NAVIGATION SYSTEM
-
-  // NAVIGATION SYSTEM
   setupNavigation() {
+  
     const links = document.querySelectorAll(".nav-link");
 
     links.forEach(link => {
@@ -589,6 +588,142 @@ const PocketBroadcast = {
     });
   },
   
+  // STUDIO RECORDING SYSTEM
+  setupRecording() {
+    const startButton = document.getElementById("start-recording");
+    const stopButton = document.getElementById("stop-recording");
+    const status = document.getElementById("recording-status");
+    const playback = document.getElementById("recorded-video");
+    const download = document.getElementById("download-recording");
+    const program = document.querySelector(".program-screen");
+
+    if (!startButton || !stopButton || !status ||
+        !playback || !download || !program) return;
+
+    let recorder = null;
+    let recordingStream = null;
+    let chunks = [];
+    let recordingUrl = null;
+
+    startButton.addEventListener("click", async () => {
+      const programVideo = program.querySelector("video");
+
+      if (!programVideo) {
+        status.textContent =
+          "No video on Program. Select a video or start a camera first.";
+        return;
+      }
+
+      if (!window.MediaRecorder) {
+        status.textContent =
+          "Recording is not supported by this browser.";
+        return;
+      }
+
+      const capture = programVideo.captureStream ||
+                      programVideo.mozCaptureStream;
+
+      if (!capture) {
+        status.textContent =
+          "Program video capture is not supported.";
+        return;
+      }
+
+      try {
+        await programVideo.play();
+
+        recordingStream = capture.call(programVideo);
+
+        // Add the connected microphone audio.
+        if (this.microphoneOutput) {
+          this.microphoneOutput.getAudioTracks().forEach(track => {
+            if (track.readyState === "live") {
+              recordingStream.addTrack(track.clone());
+            }
+          });
+        }
+
+        const formats = [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm"
+        ];
+
+        const supportedFormat = formats.find(format =>
+          MediaRecorder.isTypeSupported(format)
+        );
+
+        recorder = supportedFormat
+          ? new MediaRecorder(recordingStream, {
+              mimeType: supportedFormat
+            })
+          : new MediaRecorder(recordingStream);
+
+        chunks = [];
+
+        recorder.ondataavailable = event => {
+          if (event.data && event.data.size > 0) {
+            chunks.push(event.data);
+          }
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, {
+            type: recorder.mimeType || "video/webm"
+          });
+
+          if (recordingUrl) {
+            URL.revokeObjectURL(recordingUrl);
+          }
+
+          recordingUrl = URL.createObjectURL(blob);
+
+          playback.src = recordingUrl;
+          download.href = recordingUrl;
+          download.download = "pocket-broadcast-recording.webm";
+          download.hidden = false;
+
+          status.textContent =
+            "Recording saved. You can now play or download it.";
+
+          recordingStream.getTracks().forEach(track => track.stop());
+          recordingStream = null;
+
+          startButton.disabled = false;
+          stopButton.disabled = true;
+        };
+
+        recorder.onerror = event => {
+          status.textContent =
+            "Recording error: " + event.error.message;
+        };
+
+        recorder.start(1000);
+
+        startButton.disabled = true;
+        stopButton.disabled = false;
+        status.textContent = "Recording Program...";
+
+      } catch (error) {
+        recordingStream?.getTracks().forEach(track => track.stop());
+        recordingStream = null;
+
+        startButton.disabled = false;
+        stopButton.disabled = true;
+
+        status.textContent =
+          "Could not start recording: " + error.message;
+      }
+    });
+
+    stopButton.addEventListener("click", () => {
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        status.textContent = "Finishing recording...";
+      }
+    });
+  },
+
     // AUDIO MIXER
   setupAudioMixer() {
     const channels = [2, 3].map(number => ({
@@ -615,7 +750,7 @@ const PocketBroadcast = {
         const output = program?.querySelector("video");
         if (output && video.getAttribute("src") &&
             output.src === video.src) {
-          output.volume = Number(volume.value) / 100;
+         output.volume = Number(volume.value) / 100;
           output.muted = muted;
          output.play().catch(error => {
   console.error("Program audio playback:", error);

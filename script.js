@@ -34,84 +34,111 @@ const PocketBroadcast = {
   setupSwitcher() {
     const takeButton = document.getElementById("take-button");
     const transitionButton = document.getElementById("transition-button");
+    const dissolveButton = document.getElementById("dissolve-button");
     const message = document.getElementById("switcher-message");
     const programScreen = document.querySelector(".program-screen");
     const previewScreen = document.querySelector(".preview-screen");
 
-    if (!takeButton || !transitionButton || !message ||
-        !programScreen || !previewScreen) return;
+    if (!takeButton || !transitionButton || !dissolveButton ||
+        !message || !programScreen || !previewScreen) return;
 
     let switching = false;
 
     const isValidSource = source => {
       if (!source) return false;
-
       if (source.tagName === "VIDEO") {
-        return Boolean(
-          source.srcObject?.active ||
-          source.getAttribute("src")
-        );
+        return Boolean(source.srcObject?.active || source.getAttribute("src"));
       }
-
-      if (source.tagName === "IMG") {
-        return Boolean(source.getAttribute("src"));
-      }
-
-      return false;
+      return source.tagName === "IMG" && Boolean(source.getAttribute("src"));
     };
 
-    const switchSource = (animated = false) => {
+    const switchSource = (mode = "take") => {
       if (switching) return;
 
-      const previewSource = previewScreen.querySelector("video, img");
+      const next = previewScreen.querySelector("video, img");
+      const current = programScreen.querySelector("video, img");
 
-      if (!isValidSource(previewSource)) {
+      if (!isValidSource(next)) {
         message.textContent = "Select a source first.";
         return;
       }
 
       switching = true;
 
-      const performTake = () => {
-        if (!previewSource.isConnected ||
-            !isValidSource(previewSource)) {
+      const finish = () => {
+        if (!next.isConnected || !isValidSource(next)) {
           programScreen.style.opacity = "1";
           message.textContent = "Source stopped. Select again.";
           switching = false;
           return;
         }
 
-        const programSource = programScreen.querySelector("video, img");
+        programScreen.replaceChildren(next);
 
-        if (programSource) {
-          programScreen.replaceChildren(previewSource);
-          previewScreen.replaceChildren(programSource);
-
-          message.textContent = "Sources swapped successfully.";
+        if (current) {
+          previewScreen.replaceChildren(current);
         } else {
-          programScreen.replaceChildren(previewSource);
           previewScreen.textContent = "Select a source to preview.";
-
-          message.textContent = "Source is LIVE on Program.";
         }
 
         programScreen.style.opacity = "1";
+        message.textContent = current
+          ? "Sources swapped successfully."
+          : "Source is LIVE on Program.";
         switching = false;
       };
 
-      if (animated) {
+      if (mode === "dissolve" && current) {
+        message.textContent = "Dissolve in progress...";
+
+        const oldStyle = next.style.cssText;
+        const oldPosition = programScreen.style.position;
+        programScreen.style.position = "relative";
+
+        Object.assign(next.style, {
+          position: "absolute",
+          inset: "0",
+          width: "100%",
+          height: "100%",
+          objectFit: "contain",
+          zIndex: "2",
+          opacity: "0",
+          transition: "opacity 0.5s ease"
+        });
+
+        programScreen.appendChild(next);
+        void next.offsetWidth;
+        next.style.opacity = "1";
+
+        setTimeout(() => {
+          next.style.cssText = oldStyle;
+          programScreen.style.position = oldPosition;
+
+          if (!isValidSource(next) || !next.isConnected) {
+            message.textContent = "Source stopped. Select again.";
+            switching = false;
+            return;
+          }
+
+          programScreen.replaceChildren(next);
+          previewScreen.replaceChildren(current);
+          message.textContent = "Dissolve complete.";
+          switching = false;
+        }, 500);
+
+      } else if (mode === "transition") {
         message.textContent = "Transition in progress...";
         programScreen.style.transition = "opacity 0.5s ease";
         programScreen.style.opacity = "0";
-
-        setTimeout(performTake, 500);
+        setTimeout(finish, 500);
       } else {
-        performTake();
+        finish();
       }
     };
 
-    takeButton.addEventListener("click", () => switchSource(false));
-    transitionButton.addEventListener("click", () => switchSource(true));
+    takeButton.addEventListener("click", () => switchSource("take"));
+    transitionButton.addEventListener("click", () => switchSource("transition"));
+    dissolveButton.addEventListener("click", () => switchSource("dissolve"));
   },
 
   // CAMERA 01 SYSTEM

@@ -17,6 +17,7 @@ const PocketBroadcast = {
         this.setupAudioMixer();
     this.setupMicrophone();
     this.setupRecording();
+    this.setupChannelManager();
     console.log("Studio controls are ready.");
   },
 
@@ -722,6 +723,157 @@ const PocketBroadcast = {
         status.textContent = "Finishing recording...";
       }
     });
+  },
+
+  // TELEVISION CHANNEL MANAGER
+  setupChannelManager() {
+    const nameInput = document.getElementById("channel-name");
+    const categoryInput = document.getElementById("channel-category");
+    const descriptionInput = document.getElementById("channel-description");
+    const createButton = document.getElementById("create-channel");
+    const channelList = document.getElementById("channel-list");
+
+    if (!nameInput || !categoryInput || !descriptionInput ||
+        !createButton || !channelList) return;
+
+    const storageKey = "pocketBroadcastChannels";
+
+    const loadChannels = () => {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        return saved ? JSON.parse(saved) : [];
+      } catch (error) {
+        console.error("Could not load channels:", error);
+        return [];
+      }
+    };
+
+    let channels = loadChannels();
+
+    const saveChannels = () => {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(channels));
+        return true;
+      } catch (error) {
+        console.error("Could not save channels:", error);
+        return false;
+      }
+    };
+
+    const renderChannels = () => {
+      channelList.replaceChildren();
+
+      if (channels.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No channels created yet.";
+        channelList.appendChild(emptyMessage);
+        return;
+      }
+
+      channels.forEach(channel => {
+        const card = document.createElement("div");
+        card.className = "channel-card";
+
+        const title = document.createElement("h3");
+        title.textContent = channel.name;
+
+        const category = document.createElement("p");
+        category.textContent = "Category: " + channel.category;
+
+        const description = document.createElement("p");
+        description.textContent =
+          channel.description || "No description provided.";
+
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.textContent = "OPEN STUDIO";
+
+        openButton.addEventListener("click", () => {
+          const production = document.getElementById("production");
+
+          if (production) {
+            production.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+          }
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "DELETE CHANNEL";
+
+        deleteButton.addEventListener("click", () => {
+          const confirmed = window.confirm(
+            `Delete the channel "${channel.name}"?`
+          );
+
+          if (!confirmed) return;
+
+          channels = channels.filter(item => item.id !== channel.id);
+
+          if (saveChannels()) {
+            renderChannels();
+          } else {
+            alert("Could not save the channel changes.");
+          }
+        });
+
+        card.append(
+          title,
+          category,
+          description,
+          openButton,
+          deleteButton
+        );
+
+        channelList.appendChild(card);
+      });
+    };
+
+    createButton.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      const category = categoryInput.value;
+      const description = descriptionInput.value.trim();
+
+      if (!name) {
+        alert("Please enter a channel name.");
+        nameInput.focus();
+        return;
+      }
+
+      if (!category) {
+        alert("Please select a channel category.");
+        categoryInput.focus();
+        return;
+      }
+
+      const channel = {
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        name,
+        category,
+        description,
+        createdAt: new Date().toISOString()
+      };
+
+      channels.push(channel);
+
+      if (!saveChannels()) {
+        channels.pop();
+        alert("Could not save this channel. Please try again.");
+        return;
+      }
+
+      nameInput.value = "";
+      categoryInput.value = "";
+      descriptionInput.value = "";
+
+      renderChannels();
+
+      alert("Television channel created successfully!");
+    });
+
+    renderChannels();
   },
 
     // AUDIO MIXER

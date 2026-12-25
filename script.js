@@ -1,3 +1,4 @@
+
 "use strict";
 
 // POCKET BROADCAST HYBRID STUDIO
@@ -11,6 +12,8 @@ const PocketBroadcast = {
     this.setupSwitcher();
     this.setupCamera();
     this.setupCamera02();
+    this.setupCamera03();
+
     console.log("Studio controls are ready.");
   },
 
@@ -76,6 +79,7 @@ const PocketBroadcast = {
         } else {
           programVideo.src = fileUrl;
           programVideo.loop = true;
+
           programVideo.addEventListener("loadedmetadata", () => {
             programVideo.currentTime = source.currentTime;
           }, { once: true });
@@ -146,7 +150,9 @@ const PocketBroadcast = {
 
     startButton.addEventListener("click", async () => {
       if (cameraStream) return;
+
       startButton.disabled = true;
+
       try {
         await startCamera();
       } catch (error) {
@@ -164,12 +170,15 @@ const PocketBroadcast = {
       }
 
       switchButton.disabled = true;
+
       try {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
         video.srcObject = null;
         status.textContent = "DISCONNECTED";
+
         facingMode = facingMode === "environment" ? "user" : "environment";
+
         await startCamera();
       } catch (error) {
         message.textContent = `Could not switch: ${error.name} — ${error.message}`;
@@ -186,9 +195,11 @@ const PocketBroadcast = {
       }
 
       video.srcObject = null;
+
       if (previewScreen.querySelector("video")?.srcObject) {
         previewScreen.textContent = "Select a source to preview.";
       }
+
       message.textContent = "Camera is stopped.";
       status.textContent = "DISCONNECTED";
       facingMode = "environment";
@@ -197,21 +208,33 @@ const PocketBroadcast = {
 
   // CAMERA 02: VIDEO FILE SOURCE
   setupCamera02() {
-    const video = document.getElementById("camera-2-preview");
-    const fileInput = document.getElementById("video-file-2");
-    const startButton = document.getElementById("start-camera-2");
-    const stopButton = document.getElementById("stop-camera-2");
-    const previewButton = document.getElementById("preview-camera-2");
-    const message = document.getElementById("camera-2-message");
-    const status = document.getElementById("camera-2-status");
+    this.setupVideoFileSource(2);
+  },
+
+  // CAMERA 03: VIDEO FILE SOURCE
+  setupCamera03() {
+    this.setupVideoFileSource(3);
+  },
+
+  // SHARED VIDEO FILE SOURCE SYSTEM
+  setupVideoFileSource(number) {
+    const video = document.getElementById(`camera-${number}-preview`);
+    const fileInput = document.getElementById(`video-file-${number}`);
+    const startButton = document.getElementById(`start-camera-${number}`);
+    const stopButton = document.getElementById(`stop-camera-${number}`);
+    const previewButton = document.getElementById(`preview-camera-${number}`);
+    const message = document.getElementById(`camera-${number}-message`);
+    const status = document.getElementById(`camera-${number}-status`);
     const previewScreen = document.querySelector(".preview-screen");
     const programScreen = document.querySelector(".program-screen");
 
     if (!video || !fileInput || !startButton || !stopButton ||
-        !previewButton || !message || !status || !previewScreen) return;
+        !previewButton || !message || !status ||
+        !previewScreen || !programScreen) return;
 
     let videoUrl = null;
 
+    // LOAD VIDEO
     startButton.addEventListener("click", async () => {
       const file = fileInput.files[0];
 
@@ -220,7 +243,10 @@ const PocketBroadcast = {
         return;
       }
 
-      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      if (videoUrl) {
+        URL.revokeObjectURL(videoUrl);
+      }
+
       videoUrl = URL.createObjectURL(file);
 
       video.src = videoUrl;
@@ -229,6 +255,7 @@ const PocketBroadcast = {
 
       try {
         await video.play();
+
         status.textContent = "LOADED";
         message.textContent = `Loaded: ${file.name}`;
       } catch (error) {
@@ -237,6 +264,7 @@ const PocketBroadcast = {
       }
     });
 
+    // SEND VIDEO TO PREVIEW
     previewButton.addEventListener("click", () => {
       if (!videoUrl || video.readyState < 2) {
         message.textContent = "Load a playable video first.";
@@ -244,6 +272,7 @@ const PocketBroadcast = {
       }
 
       const previewVideo = document.createElement("video");
+
       previewVideo.src = videoUrl;
       previewVideo.autoplay = true;
       previewVideo.playsInline = true;
@@ -254,14 +283,18 @@ const PocketBroadcast = {
       previewVideo.style.objectFit = "contain";
 
       previewScreen.replaceChildren(previewVideo);
+
       previewVideo.play().catch(console.error);
-      message.textContent = "Video is now in Preview.";
+
+      message.textContent = `Camera ${number} video is now in Preview.`;
     });
 
+    // STOP VIDEO
     stopButton.addEventListener("click", () => {
       if (videoUrl) {
         for (const screen of [previewScreen, programScreen]) {
-          const output = screen?.querySelector("video");
+          const output = screen.querySelector("video");
+
           if (output?.getAttribute("src") === videoUrl) {
             output.pause();
             output.removeAttribute("src");
@@ -269,6 +302,7 @@ const PocketBroadcast = {
             screen.textContent = "Video stopped.";
           }
         }
+
         URL.revokeObjectURL(videoUrl);
         videoUrl = null;
       }
@@ -276,13 +310,16 @@ const PocketBroadcast = {
       video.pause();
       video.removeAttribute("src");
       video.load();
+
       fileInput.value = "";
+
       message.textContent = "Select a video to load.";
       status.textContent = "DISCONNECTED";
     });
   }
 };
 
+// START STUDIO
 document.addEventListener("DOMContentLoaded", () => {
   PocketBroadcast.initialize();
 });

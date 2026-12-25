@@ -818,15 +818,53 @@ const PocketBroadcast = {
             alert("Could not save the channel changes.");
           }
         });
+                const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "EDIT CHANNEL";
 
+        editButton.addEventListener("click", () => {
+          const newName = prompt("Enter channel name:", channel.name);
+          if (newName === null) return;
+
+          const newCategory = prompt(
+            "Enter channel category:",
+            channel.category
+          );
+          if (newCategory === null) return;
+
+          const newDescription = prompt(
+            "Enter channel description:",
+            channel.description
+          );
+          if (newDescription === null) return;
+
+          if (!newName.trim() || !newCategory.trim()) {
+            alert("Channel name and category are required.");
+            return;
+          }
+
+          const oldChannel = { ...channel };
+
+          channel.name = newName.trim();
+          channel.category = newCategory.trim();
+          channel.description = newDescription.trim();
+
+          if (saveChannels()) {
+            renderChannels();
+            alert("Channel updated successfully!");
+          } else {
+            Object.assign(channel, oldChannel);
+            alert("Could not save channel changes.");
+          }
+        });
         card.append(
           title,
           category,
           description,
           openButton,
+          editButton,
           deleteButton
         );
-
         channelList.appendChild(card);
       });
     };

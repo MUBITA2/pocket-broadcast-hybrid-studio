@@ -14,10 +14,13 @@ const PocketBroadcast = {
     this.setupCamera02();
     this.setupCamera03();
         this.setupCamera04();
-    this.setupAudioMixer();
+        this.setupAudioMixer();
+    this.setupMicrophone();
 
-    console.log("Studio controls are ready.");
+        console.log("Studio controls are ready.");
   },
+
+  // NAVIGATION SYSTEM
 
   // NAVIGATION SYSTEM
   setupNavigation() {
@@ -189,7 +192,99 @@ const PocketBroadcast = {
       });
     }
   },
+  // MICROPHONE CHANNEL 01
+  setupMicrophone() {
+    const start = document.getElementById("start-microphone");
+    const mute = document.getElementById("audio-mute-1");
+    const volume = document.getElementById("audio-volume-1");
+    const status = document.getElementById("microphone-status");
 
+    if (!start || !mute || !volume || !status) return;
+
+    let stream = null;
+    let context = null;
+    let gain = null;
+    let muted = true;
+
+    this.microphoneOutput = null;
+
+    const sync = () => {
+      if (gain) {
+        gain.gain.value = muted ? 0 : Number(volume.value) / 100;
+      }
+      mute.textContent = muted ? "Unmute" : "Mute";
+      if (stream) {
+        status.textContent = muted
+          ? "Microphone connected — muted"
+          : "Microphone connected — unmuted";
+      }
+    };
+
+    start.addEventListener("click", async () => {
+      start.disabled = true;
+
+      try {
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+          stream = null;
+          if (context) await context.close();
+          context = null;
+          gain = null;
+          this.microphoneOutput = null;
+          muted = true;
+          start.textContent = "Connect Microphone";
+          status.textContent = "Microphone disconnected";
+          sync();
+          return;
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: false
+        });
+
+        context = new AudioContext();
+        await context.resume();
+
+        const source = context.createMediaStreamSource(stream);
+        gain = context.createGain();
+        const output = context.createMediaStreamDestination();
+
+        muted = true;
+        sync();
+        source.connect(gain);
+        gain.connect(output);
+
+        this.microphoneOutput = output.stream;
+        start.textContent = "Disconnect Microphone";
+        sync();
+      } catch (error) {
+        stream?.getTracks().forEach(track => track.stop());
+        stream = null;
+        if (context && context.state !== "closed") {
+          await context.close();
+        }
+        context = null;
+        gain = null;
+        this.microphoneOutput = null;
+        muted = true;
+        start.textContent = "Connect Microphone";
+        status.textContent = `Microphone error: ${error.message}`;
+        sync();
+      } finally {
+        start.disabled = false;
+      }
+    });
+
+    mute.addEventListener("click", () => {
+      if (!stream) return;
+      muted = !muted;
+      sync();
+    });
+
+    volume.addEventListener("input", sync);
+    sync();
+  },
   // CAMERA 01 SYSTEM
   setupCamera() {
     const video = document.getElementById("camera-preview");

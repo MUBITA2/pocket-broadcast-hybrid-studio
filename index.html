@@ -16,6 +16,8 @@
       </div>
       <nav class="studio-navigation">
         <a href="#overview" class="nav-link active">Overview</a>
+        <a href="#channels" class="nav-link">Channel Manager</a>
+        
         <a href="#production" class="nav-link">Production</a>
         <a href="#cameras" class="nav-link">Camera Sources</a>
         <a href="#audio" class="nav-link">Audio Mixer</a>
@@ -70,8 +72,61 @@
           </article>
         </div>
       </section>
+      <!-- TELEVISION CHANNEL MANAGER -->
+<section id="channels" class="equipment-section">
 
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">TELEVISION NETWORK MANAGEMENT</p>
+      <h2>Channel Manager</h2>
+    </div>
+    <span class="live-indicator">CHANNEL CONTROL</span>
+  </div>
+
+  <div class="placeholder-panel">
+    <h3>Create Television Channel</h3>
+
+    <label for="channel-name">Channel Name</label>
+    <input id="channel-name" type="text"
+      placeholder="Enter channel name">
+
+    <label for="channel-category">Channel Category</label>
+    <select id="channel-category">
+      <option value="">Select category</option>
+      <option value="Entertainment">Entertainment</option>
+      <option value="Education">Education</option>
+      <option value="Music">Music</option>
+      <option value="News">News</option>
+      <option value="Sports">Sports</option>
+      <option value="Religious">Religious</option>
+      <option value="General">General</option>
+    </select>
+
+    <label for="channel-description">Channel Description</label>
+    <textarea id="channel-description"
+      placeholder="Describe your television channel"></textarea>
+
+    <button id="create-channel" type="button">
+      CREATE CHANNEL
+    </button>
+  </div>
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">YOUR TELEVISION NETWORK</p>
+      <h2>My Channels</h2>
+    </div>
+  </div>
+
+  <div id="channel-list" class="channel-list">
+    <p>No channels created yet.</p>
+  </div>
+
+</section>
+<!-- END TELEVISION CHANNEL MANAGER -->
+      
       <section id="production" class="production-section">
+      
         <div class="section-heading">
           <div>
             <p class="eyebrow">LIVE PRODUCTION</p>

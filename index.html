@@ -122,6 +122,7 @@
 <button id="stop-auto-swap" type="button">Stop Auto Swap</button>
           <span id="switcher-message">Switcher ready</span>
         </div>
+        
       </section>
             <section id="cameras" class="equipment-section">
         <div class="section-heading">
@@ -225,8 +226,23 @@
             <h2>Audio Mixer</h2>
           </div>
         </div>
-        <div class="placeholder-panel">
-          Audio mixing controls will be developed in the audio system stage.
+        <div class="audio-mixer">
+  <h3>AUDIO MIXER</h3>
+
+  <label for="audio-volume-1">Camera 01 — Microphone</label>
+  <input id="audio-volume-1" type="range"
+         min="0" max="100" value="100">
+  <button id="audio-mute-1" type="button">Mute</button>
+
+  <label for="audio-volume-2">Camera 02 — Video</label>
+  <input id="audio-volume-2" type="range"
+         min="0" max="100" value="100">
+  <button id="audio-mute-2" type="button">Mute</button>
+
+  <label for="audio-volume-3">Camera 03 — Video</label>
+  <input id="audio-volume-3" type="range"
+         min="0" max="100" value="100">
+  <button id="audio-mute-3" type="button">Mute</button>
         </div>
       </section>
             <section id="graphics" class="equipment-section">
@@ -271,3 +287,8 @@
   <script src="script.js"></script>
 </body>
 </html>
+
+        
+        
+          
+         

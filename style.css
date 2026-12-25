@@ -1,4 +1,4 @@
-here* {
+* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -370,6 +370,106 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   font-size: 13px;
+}
+
+/* CHANNEL MANAGER */
+
+#channels .placeholder-panel {
+  padding: 25px;
+  color: var(--text);
+}
+
+#channels .placeholder-panel h3 {
+  color: var(--text);
+  font-size: 19px;
+  margin-bottom: 20px;
+}
+
+#channels .placeholder-panel label {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: bold;
+  margin: 15px 0 6px;
+}
+
+#channels .placeholder-panel input,
+#channels .placeholder-panel select,
+#channels .placeholder-panel textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+  color: var(--text);
+  background: #080d18;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+}
+
+#channels .placeholder-panel textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+#channels .placeholder-panel input:focus,
+#channels .placeholder-panel select:focus,
+#channels .placeholder-panel textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+#channels .placeholder-panel button,
+#channels .channel-card button {
+  padding: 11px 16px;
+  margin: 12px 6px 0 0;
+  color: white;
+  background: #087eae;
+  border: 1px solid #159bd0;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#channels .placeholder-panel button:hover,
+#channels .channel-card button:hover {
+  background: #09658a;
+}
+
+#channels .channel-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+#channels .channel-card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+#channels .channel-card h3 {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+#channels .channel-card p {
+  color: var(--muted);
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  #channels .placeholder-panel {
+    padding: 18px;
+  }
+
+  #channels .channel-card button {
+    width: 100%;
+    margin-right: 0;
+  }
 }
 
 /* FOOTER */

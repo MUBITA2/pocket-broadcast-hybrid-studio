@@ -340,7 +340,8 @@ const PocketBroadcast = {
 
       video.src = videoUrl;
       video.loop = true;
-      video.muted = true;
+      video.muted = false;
+      video.volume = 1;
 
       try {
         await video.play();
@@ -365,7 +366,8 @@ const PocketBroadcast = {
       previewVideo.src = videoUrl;
       previewVideo.autoplay = true;
       previewVideo.playsInline = true;
-      previewVideo.muted = true;
+      previewVideo.muted = video.muted;
+      previewVideo.volume = video.volume;
       previewVideo.loop = true;
       previewVideo.style.width = "100%";
       previewVideo.style.height = "100%";
@@ -492,42 +494,58 @@ const PocketBroadcast = {
     });
   },
   
-  // AUDIO MIXER
+    // AUDIO MIXER
   setupAudioMixer() {
-    const channels = [
-      {
-        number: 2,
-        video: document.getElementById("camera-2-preview")
-      },
-      {
-        number: 3,
-        video: document.getElementById("camera-3-preview")
-      }
-    ];
+    const channels = [2, 3].map(number => ({
+      video: document.getElementById(`camera-${number}-preview`),
+      volume: document.getElementById(`audio-volume-${number}`),
+      mute: document.getElementById(`audio-mute-${number}`),
+      muted: false
+    })).filter(channel =>
+      channel.video && channel.volume && channel.mute
+    );
+
+    const program = document.querySelector(".program-screen");
+    const preview = document.querySelector(".preview-screen");
+
+    const syncAudio = () => {
+      channels.forEach(channel => {
+        const { video, volume, mute, muted } = channel;
+        video.muted = true;
+        mute.textContent = muted ? "Unmute" : "Mute";
+
+        const previewVideo = preview?.querySelector("video");
+        if (previewVideo) previewVideo.muted = true;
+
+        const output = program?.querySelector("video");
+        if (output && video.getAttribute("src") &&
+            output.src === video.src) {
+          output.volume = Number(volume.value) / 100;
+          output.muted = muted;
+          if (output.paused) output.play().catch(console.error);
+        }
+      });
+    };
 
     channels.forEach(channel => {
-      const number = channel.number;
-      const volume = document.getElementById(`audio-volume-${number}`);
-      const mute = document.getElementById(`audio-mute-${number}`);
-      const video = channel.video;
-
-      if (!volume || !mute || !video) return;
-
-      video.volume = 1;
-      video.muted = true;
-
-      volume.addEventListener("input", () => {
-        video.volume = Number(volume.value) / 100;
-      });
-
-      mute.addEventListener("click", () => {
-        video.muted = !video.muted;
-        mute.textContent = video.muted ? "Unmute" : "Mute";
+      channel.volume.addEventListener("input", syncAudio);
+      channel.mute.addEventListener("click", () => {
+        channel.muted = !channel.muted;
+        syncAudio();
       });
     });
-  }
-  };
 
+    for (const screen of [program, preview]) {
+      if (screen) {
+        new MutationObserver(syncAudio).observe(screen, {
+          childList: true
+        });
+      }
+    }
+    syncAudio();
+  }
+};
+    
 // START STUDIO
 document.addEventListener("DOMContentLoaded", () => {
   PocketBroadcast.initialize();

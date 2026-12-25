@@ -522,7 +522,9 @@ const PocketBroadcast = {
             output.src === video.src) {
           output.volume = Number(volume.value) / 100;
           output.muted = muted;
-          if (output.paused) output.play().catch(console.error);
+         output.play().catch(error => {
+  console.error("Program audio playback:", error);
+});
         }
       });
     };

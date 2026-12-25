@@ -166,8 +166,40 @@
             <button id="stop-camera-3" class="control-button">STOP VIDEO</button>
           </div>
         </div>
-      </section>
+              
+        <!-- CAMERA 04: IMAGE / GRAPHICS SOURCE -->
+        <div class="monitor-panel">
+          <div class="panel-heading">
+            <h3>CAMERA 04 — GRAPHICS</h3>
+            <span id="camera-4-status">DISCONNECTED</span>
+          </div>
 
+          <img id="camera-4-preview" alt="Camera 04 graphics preview"
+            style="display:none; width:100%; max-height:300px;
+            object-fit:contain; background:#000; border-radius:10px;">
+
+          <input id="image-file-4" type="file"
+            accept="image/jpeg,image/png,image/webp">
+
+          <p id="camera-4-message">Select an image to load.</p>
+
+          <div class="switcher-controls">
+            <button id="start-camera-4" class="control-button">
+              LOAD IMAGE
+            </button>
+
+            <button id="preview-camera-4" class="control-button">
+              SEND TO PREVIEW
+            </button>
+
+            <button id="stop-camera-4" class="control-button">
+              STOP IMAGE
+            </button>
+          </div>
+        </div>
+
+      </section>
+      
       <section id="audio" class="equipment-section">
         <div class="section-heading">
           <div>

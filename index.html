@@ -275,22 +275,35 @@
           Streaming and broadcast connections will be developed here.
         </div>
       </section>
+<section id="recordings" class="equipment-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">MEDIA MANAGEMENT</p>
+      <h2>Recording Management</h2>
+    </div>
+  </div>
 
-      <section id="recordings" class="equipment-section">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">MEDIA MANAGEMENT</p>
-            <h2>Recording Management</h2>
-          </div>
-        </div>
-        <div class="placeholder-panel">
-          Recording and saved media management will be developed here.
-        </div>
-      </section>
+  <div class="recording-panel">
+    <h3>Studio Recording</h3>
+
+    <button id="start-recording" type="button">Record</button>
+    <button id="stop-recording" type="button" disabled>Stop</button>
+
+    <p id="recording-status">Ready to record</p>
+
+    <video id="recorded-video" controls playsinline
+      style="width:100%; max-width:640px;">
+    </video>
+
+    <a id="download-recording" hidden>Download recording</a>
+  </div>
+</section>
 
       <footer>Pocket Broadcast Hybrid Studio · Version 1.0</footer>
     </main>
   </div>
+  
+
   <script src="script.js"></script>
 </body>
 </html>

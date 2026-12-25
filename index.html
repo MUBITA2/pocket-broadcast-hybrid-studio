@@ -107,8 +107,7 @@
           <span id="switcher-message">Switcher ready</span>
         </div>
       </section>
-
-      <section id="cameras" class="equipment-section">
+            <section id="cameras" class="equipment-section">
         <div class="section-heading">
           <div>
             <p class="eyebrow">VIDEO INPUTS</p>
@@ -149,6 +148,24 @@
             <button id="stop-camera-2" class="control-button">STOP VIDEO</button>
           </div>
         </div>
+
+        <!-- CAMERA 03 -->
+        <div class="monitor-panel">
+          <div class="panel-heading">
+            <h3>CAMERA 03</h3>
+            <span id="camera-3-status">DISCONNECTED</span>
+          </div>
+          <video id="camera-3-preview" autoplay playsinline muted loop
+            style="width:100%; background:#000; border-radius:10px;">
+          </video>
+          <input id="video-file-3" type="file" accept="video/*">
+          <p id="camera-3-message">Select a video to load.</p>
+          <div class="switcher-controls">
+            <button id="start-camera-3" class="control-button">LOAD VIDEO</button>
+            <button id="preview-camera-3" class="control-button">SEND TO PREVIEW</button>
+            <button id="stop-camera-3" class="control-button">STOP VIDEO</button>
+          </div>
+        </div>
       </section>
 
       <section id="audio" class="equipment-section">
@@ -162,8 +179,7 @@
           Audio mixing controls will be developed in the audio system stage.
         </div>
       </section>
-
-      <section id="graphics" class="equipment-section">
+section id="graphics" class="equipment-section">
         <div class="section-heading">
           <div>
             <p class="eyebrow">VISUAL PRODUCTION</p>

@@ -13,6 +13,7 @@ const PocketBroadcast = {
     this.setupCamera();
     this.setupCamera02();
     this.setupCamera03();
+    this.setupCamera04();
 
     console.log("Studio controls are ready.");
   },
@@ -42,14 +43,29 @@ const PocketBroadcast = {
 
     let switching = false;
 
+    const isValidSource = source => {
+      if (!source) return false;
+
+      if (source.tagName === "VIDEO") {
+        return Boolean(
+          source.srcObject?.active ||
+          source.getAttribute("src")
+        );
+      }
+
+      if (source.tagName === "IMG") {
+        return Boolean(source.getAttribute("src"));
+      }
+
+      return false;
+    };
+
     const switchSource = (animated = false) => {
       if (switching) return;
 
-      const previewVideo = previewScreen.querySelector("video");
+      const previewSource = previewScreen.querySelector("video, img");
 
-      if (!previewVideo ||
-          (!previewVideo.srcObject?.active &&
-           !previewVideo.getAttribute("src"))) {
+      if (!isValidSource(previewSource)) {
         message.textContent = "Select a source first.";
         return;
       }
@@ -57,25 +73,25 @@ const PocketBroadcast = {
       switching = true;
 
       const performTake = () => {
-        if (!previewVideo.isConnected ||
-            (previewVideo.srcObject && !previewVideo.srcObject.active) ||
-            (!previewVideo.srcObject &&
-             !previewVideo.getAttribute("src"))) {
+        if (!previewSource.isConnected ||
+            !isValidSource(previewSource)) {
           programScreen.style.opacity = "1";
           message.textContent = "Source stopped. Select again.";
           switching = false;
           return;
         }
 
-        const programVideo = programScreen.querySelector("video");
+        const programSource = programScreen.querySelector("video, img");
 
-        if (programVideo) {
-          programScreen.replaceChildren(previewVideo);
-          previewScreen.replaceChildren(programVideo);
+        if (programSource) {
+          programScreen.replaceChildren(previewSource);
+          previewScreen.replaceChildren(programSource);
+
           message.textContent = "Sources swapped successfully.";
         } else {
-          programScreen.replaceChildren(previewVideo);
+          programScreen.replaceChildren(previewSource);
           previewScreen.textContent = "Select a source to preview.";
+
           message.textContent = "Source is LIVE on Program.";
         }
 
@@ -87,6 +103,7 @@ const PocketBroadcast = {
         message.textContent = "Transition in progress...";
         programScreen.style.transition = "opacity 0.5s ease";
         programScreen.style.opacity = "0";
+
         setTimeout(performTake, 500);
       } else {
         performTake();
@@ -96,7 +113,6 @@ const PocketBroadcast = {
     takeButton.addEventListener("click", () => switchSource(false));
     transitionButton.addEventListener("click", () => switchSource(true));
   },
-
 
   // CAMERA 01 SYSTEM
   setupCamera() {
@@ -188,8 +204,13 @@ const PocketBroadcast = {
 
       video.srcObject = null;
 
-      if (previewScreen.querySelector("video")?.srcObject) {
-        previewScreen.textContent = "Select a source to preview.";
+      for (const screen of [previewScreen,
+        document.querySelector(".program-screen")]) {
+        const output = screen?.querySelector("video");
+
+        if (output?.srcObject) {
+          screen.textContent = "Select a source to preview.";
+        }
       }
 
       message.textContent = "Camera is stopped.";
@@ -306,6 +327,91 @@ const PocketBroadcast = {
       fileInput.value = "";
 
       message.textContent = "Select a video to load.";
+      status.textContent = "DISCONNECTED";
+    });
+  },
+
+  // CAMERA 04: IMAGE / GRAPHICS SOURCE
+  setupCamera04() {
+    const image = document.getElementById("camera-4-preview");
+    const fileInput = document.getElementById("image-file-4");
+    const startButton = document.getElementById("start-camera-4");
+    const previewButton = document.getElementById("preview-camera-4");
+    const stopButton = document.getElementById("stop-camera-4");
+    const message = document.getElementById("camera-4-message");
+    const status = document.getElementById("camera-4-status");
+    const previewScreen = document.querySelector(".preview-screen");
+    const programScreen = document.querySelector(".program-screen");
+
+    if (!image || !fileInput || !startButton || !previewButton ||
+        !stopButton || !message || !status ||
+        !previewScreen || !programScreen) return;
+
+    let imageUrl = null;
+
+    // LOAD IMAGE
+    startButton.addEventListener("click", () => {
+      const file = fileInput.files[0];
+
+      if (!file) {
+        message.textContent = "Choose an image file first.";
+        return;
+      }
+
+      if (imageUrl) {
+        URL.revokeObjectURL(imageUrl);
+      }
+
+      imageUrl = URL.createObjectURL(file);
+
+      image.src = imageUrl;
+      image.style.display = "block";
+
+      status.textContent = "LOADED";
+      message.textContent = `Loaded: ${file.name}`;
+    });
+
+    // SEND IMAGE TO PREVIEW
+    previewButton.addEventListener("click", () => {
+      if (!imageUrl || !image.complete || image.naturalWidth === 0) {
+        message.textContent = "Load a valid image first.";
+        return;
+      }
+
+      const previewImage = document.createElement("img");
+
+      previewImage.src = imageUrl;
+      previewImage.alt = "Camera 04 graphics output";
+      previewImage.style.width = "100%";
+      previewImage.style.height = "100%";
+      previewImage.style.objectFit = "contain";
+
+      previewScreen.replaceChildren(previewImage);
+
+      message.textContent = "Camera 04 image is now in Preview.";
+    });
+
+    // STOP IMAGE
+    stopButton.addEventListener("click", () => {
+      if (imageUrl) {
+        for (const screen of [previewScreen, programScreen]) {
+          const output = screen.querySelector("img");
+
+          if (output?.getAttribute("src") === imageUrl) {
+            output.removeAttribute("src");
+            screen.textContent = "Image stopped.";
+          }
+        }
+
+        URL.revokeObjectURL(imageUrl);
+        imageUrl = null;
+      }
+
+      image.removeAttribute("src");
+      image.style.display = "none";
+      fileInput.value = "";
+
+      message.textContent = "Select an image to load.";
       status.textContent = "DISCONNECTED";
     });
   }

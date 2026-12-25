@@ -45,50 +45,41 @@ const PocketBroadcast = {
     const switchSource = (animated = false) => {
       if (switching) return;
 
-      const source = previewScreen.querySelector("video");
-      const stream = source?.srcObject;
-      const fileUrl = source?.getAttribute("src");
+      const previewVideo = previewScreen.querySelector("video");
 
-      if (!source || (!stream?.active && !fileUrl)) {
+      if (!previewVideo ||
+          (!previewVideo.srcObject?.active &&
+           !previewVideo.getAttribute("src"))) {
         message.textContent = "Select a source first.";
         return;
       }
 
       switching = true;
 
-      const activateProgram = () => {
-        if ((stream && !stream.active) ||
-            !source.isConnected ||
-            (!stream && !source.getAttribute("src"))) {
+      const performTake = () => {
+        if (!previewVideo.isConnected ||
+            (previewVideo.srcObject && !previewVideo.srcObject.active) ||
+            (!previewVideo.srcObject &&
+             !previewVideo.getAttribute("src"))) {
           programScreen.style.opacity = "1";
           message.textContent = "Source stopped. Select again.";
           switching = false;
           return;
         }
 
-        const programVideo = document.createElement("video");
-        programVideo.autoplay = true;
-        programVideo.playsInline = true;
-        programVideo.muted = true;
-        programVideo.style.width = "100%";
-        programVideo.style.height = "100%";
-        programVideo.style.objectFit = "contain";
+        const programVideo = programScreen.querySelector("video");
 
-        if (stream) {
-          programVideo.srcObject = stream;
+        if (programVideo) {
+          programScreen.replaceChildren(previewVideo);
+          previewScreen.replaceChildren(programVideo);
+          message.textContent = "Sources swapped successfully.";
         } else {
-          programVideo.src = fileUrl;
-          programVideo.loop = true;
-
-          programVideo.addEventListener("loadedmetadata", () => {
-            programVideo.currentTime = source.currentTime;
-          }, { once: true });
+          programScreen.replaceChildren(previewVideo);
+          previewScreen.textContent = "Select a source to preview.";
+          message.textContent = "Source is LIVE on Program.";
         }
 
-        programScreen.replaceChildren(programVideo);
-        programVideo.play().catch(console.error);
         programScreen.style.opacity = "1";
-        message.textContent = "Source is LIVE on Program.";
         switching = false;
       };
 
@@ -96,15 +87,16 @@ const PocketBroadcast = {
         message.textContent = "Transition in progress...";
         programScreen.style.transition = "opacity 0.5s ease";
         programScreen.style.opacity = "0";
-        setTimeout(activateProgram, 500);
+        setTimeout(performTake, 500);
       } else {
-        activateProgram();
+        performTake();
       }
     };
 
     takeButton.addEventListener("click", () => switchSource(false));
     transitionButton.addEventListener("click", () => switchSource(true));
   },
+
 
   // CAMERA 01 SYSTEM
   setupCamera() {

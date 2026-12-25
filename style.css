@@ -564,4 +564,5 @@ footer {
   background: url("./Mubita-tv-logo.png") center / contain no-repeat;
   pointer-events: none;
   z-index: 3;
+  opacity: 0.5;
 }

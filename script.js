@@ -35,6 +35,8 @@ const PocketBroadcast = {
     const takeButton = document.getElementById("take-button");
     const transitionButton = document.getElementById("transition-button");
     const dissolveButton = document.getElementById("dissolve-button");
+    
+
     const durationInput = document.getElementById("transition-duration");
     const message = document.getElementById("switcher-message");
     const programScreen = document.querySelector(".program-screen");
@@ -137,6 +139,54 @@ const PocketBroadcast = {
     takeButton.addEventListener("click", () => switchSource("take"));
     transitionButton.addEventListener("click", () => switchSource("transition"));
     dissolveButton.addEventListener("click", () => switchSource("dissolve"));
+        const intervalInput = document.getElementById("auto-swap-interval");
+    const startAuto = document.getElementById("start-auto-swap");
+    const stopAuto = document.getElementById("stop-auto-swap");
+
+    let autoTimer = null;
+
+    if (intervalInput && startAuto && stopAuto) {
+      startAuto.addEventListener("click", () => {
+        if (autoTimer !== null) return;
+
+        const next = previewScreen.querySelector("video, img");
+        const current = programScreen.querySelector("video, img");
+
+        if (!isValidSource(next) || !isValidSource(current)) {
+          message.textContent = "Load a source in both monitors first.";
+          return;
+        }
+
+        const value = intervalInput.valueAsNumber;
+        const seconds = Number.isFinite(value)
+          ? Math.min(60, Math.max(1, Math.round(value)))
+          : 3;
+
+        intervalInput.value = seconds;
+        autoTimer = setInterval(() => {
+          const next = previewScreen.querySelector("video, img");
+          const current = programScreen.querySelector("video, img");
+
+          if (!isValidSource(next) || !isValidSource(current)) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+            message.textContent = "Auto Swap stopped: source missing.";
+            return;
+          }
+
+          switchSource("take");
+          message.textContent = `Auto Swap active: every ${seconds}s.`;
+        }, seconds * 1000);
+
+        message.textContent = `Auto Swap active: every ${seconds}s.`;
+      });
+
+      stopAuto.addEventListener("click", () => {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        message.textContent = "Auto Swap stopped.";
+      });
+    }
   },
 
   // CAMERA 01 SYSTEM

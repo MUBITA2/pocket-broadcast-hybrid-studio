@@ -13,7 +13,8 @@ const PocketBroadcast = {
     this.setupCamera();
     this.setupCamera02();
     this.setupCamera03();
-    this.setupCamera04();
+        this.setupCamera04();
+    this.setupAudioMixer();
 
     console.log("Studio controls are ready.");
   },
@@ -489,8 +490,43 @@ const PocketBroadcast = {
       message.textContent = "Select an image to load.";
       status.textContent = "DISCONNECTED";
     });
+  },
+  
+  // AUDIO MIXER
+  setupAudioMixer() {
+    const channels = [
+      {
+        number: 2,
+        video: document.getElementById("camera-2-preview")
+      },
+      {
+        number: 3,
+        video: document.getElementById("camera-3-preview")
+      }
+    ];
+
+    channels.forEach(channel => {
+      const number = channel.number;
+      const volume = document.getElementById(`audio-volume-${number}`);
+      const mute = document.getElementById(`audio-mute-${number}`);
+      const video = channel.video;
+
+      if (!volume || !mute || !video) return;
+
+      video.volume = 1;
+      video.muted = true;
+
+      volume.addEventListener("input", () => {
+        video.volume = Number(volume.value) / 100;
+      });
+
+      mute.addEventListener("click", () => {
+        video.muted = !video.muted;
+        mute.textContent = video.muted ? "Unmute" : "Mute";
+      });
+    });
   }
-};
+  };
 
 // START STUDIO
 document.addEventListener("DOMContentLoaded", () => {

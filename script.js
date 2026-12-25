@@ -216,19 +216,19 @@ const PocketBroadcast = {
     }
 
     let cameraStream = null;
-
-    startButton.addEventListener("click", async () => {
+     startButton.addEventListener("click", async () => {
       try {
         if (cameraStream) return;
-cameraStream = await navigator.mediaDevices.getUserMedia({
-  video: { facingMode: { ideal: "user" } },
-  audio: false
-});
+        document.getElementById("stop-camera").click();
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "user" } },
+          audio: false
+        });
 
         video.srcObject = cameraStream;
         message.textContent = "Camera 02 is connected.";
         status.textContent = "CONNECTED";
-
       } catch (error) {
         message.textContent = `Camera 02: ${error.name} — ${error.message}`;
         status.textContent = "ERROR";

@@ -143,7 +143,7 @@ const PocketBroadcast = {
      startButton.addEventListener("click", async () => {
       try {
         if (cameraStream) return;
-        document.getElementById("stop-camera-2").click();
+        
         await startCamera();
       } catch (error) {
         message.textContent = `Camera 01: ${error.name} — ${error.message}`;
@@ -219,7 +219,7 @@ const PocketBroadcast = {
      startButton.addEventListener("click", async () => {
       try {
         if (cameraStream) return;
-        document.getElementById("stop-camera").click();
+       
 
         cameraStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "user" } },

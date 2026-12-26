@@ -982,42 +982,63 @@ const PocketBroadcast = {
     const input = panel.querySelector("input");
     const [show, hide, play, pause] =
       panel.querySelectorAll("button");
+const line = document.createElement("div");
+line.id = "contact-broadcast-line";
 
-    const line = document.createElement("div");
-    line.id = "contact-broadcast-line";
+Object.assign(line.style, {
+  position: "absolute",
+  bottom: "0",
+  left: "0",
+  right: "0",
+  height: "28px",
+  overflow: "hidden",
+  background: "linear-gradient(90deg, #063b70, #087eae)",
+  color: "white",
+  font: "bold 12px Arial",
+  zIndex: "8",
+  pointerEvents: "none"
+});
 
-    Object.assign(line.style, {
-      position: "absolute",
-      bottom: "0",
-      left: "0",
-      right: "0",
-      overflow: "hidden",
-      background: "transparent",
-      color: "white",
-      font: "bold 12px Arial",
-      textShadow: "1px 1px 3px black",
-      zIndex: "8",
-      pointerEvents: "none"
-    });
+const track = document.createElement("div");
 
-    const text = document.createElement("span");
+Object.assign(track.style, {
+  position: "absolute",
+  inset: "0",
+  overflow: "hidden",
+  maskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
+  webkitMaskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)"
+});
 
-        Object.assign(text.style, {
-      position: "relative",
-      display: "inline-block",
-      whiteSpace: "nowrap",
-      animation: "contactScroll 16s linear infinite"
-    });
+const text = document.createElement("span");
 
-    const style = document.createElement("style");
-    style.textContent = `
-      @keyframes contactScroll {
-        from { left: 100%; transform: translateX(0); }
-        to { left: 0%; transform: translateX(-100%); }
-      }
-    `;
-    document.head.appendChild(style);
-    line.appendChild(text);
+Object.assign(text.style, {
+  position: "absolute",
+  top: "50%",
+  left: "100%",
+  whiteSpace: "nowrap",
+  textShadow: "1px 1px 3px black",
+  animation: "contactScroll 16s linear infinite"
+});
+
+const style = document.createElement("style");
+
+style.textContent = `
+  @keyframes contactScroll {
+    from {
+      left: 100%;
+      transform: translateY(-50%);
+    }
+    to {
+      left: 0%;
+      transform: translate(-100%, -50%);
+    }
+  }
+`;
+
+document.head.appendChild(style);
+
+track.appendChild(text);
+line.appendChild(track);
 
     let visible = false;
 

@@ -14,12 +14,13 @@ const PocketBroadcast = {
     this.setupCamera();
     this.setupCamera02();
     this.setupCamera03();
-        this.setupCamera04();
-        this.setupAudioMixer();
+    this.setupCamera04();
+    this.setupAudioMixer();
     this.setupMicrophone();
     this.setupRecording();
     this.setupChannelManager();
     this.setupNewsGraphics();
+    this.setupTalkShow();
     console.log("Studio controls are ready.");
   },
 
@@ -753,7 +754,69 @@ const PocketBroadcast = {
 
     console.log("News broadcast graphics are ready.");
   },
+  // TALK SHOW GRAPHICS
+  setupTalkShow() {
+    const program = document.querySelector(".program-screen");
+    if (!program) return;
 
+    const panel = document.createElement("div");
+    panel.innerHTML = `
+      <h3>Talk Show / Interview</h3>
+      <input placeholder="Show title">
+      <input placeholder="Host name">
+      <input placeholder="Guest name">
+      <button type="button">Show Banner</button>
+      <button type="button">Hide Banner</button>
+    `;
+
+    program.insertAdjacentElement("afterend", panel);
+
+    const [title, host, guest] = panel.querySelectorAll("input");
+    const [show, hide] = panel.querySelectorAll("button");
+    const banner = document.createElement("div");
+
+    Object.assign(banner.style, {
+      position: "absolute",
+      bottom: "0",
+      left: "0",
+      right: "0",
+      padding: "10px",
+      background: "#142b50",
+      color: "white",
+      borderLeft: "5px solid #38bdf8",
+      zIndex: "6",
+      pointerEvents: "none"
+    });
+
+    show.addEventListener("click", () => {
+      banner.replaceChildren();
+
+      const heading = document.createElement("strong");
+      heading.textContent = title.value.trim() || "Talk Show";
+
+      const names = document.createElement("div");
+      names.textContent = [
+        host.value.trim() && `Host: ${host.value.trim()}`,
+        guest.value.trim() && `Guest: ${guest.value.trim()}`
+      ].filter(Boolean).join(" | ");
+
+      banner.append(heading, names);
+      program.style.position = "relative";
+      program.appendChild(banner);
+    });
+
+    hide.addEventListener("click", () => banner.remove());
+
+    new MutationObserver(() => {
+      if (banner.parentNode === null && visible) {
+        program.appendChild(banner);
+      }
+    }).observe(program, { childList: true });
+
+    let visible = false;
+    show.addEventListener("click", () => { visible = true; });
+    hide.addEventListener("click", () => { visible = false; });
+  },
     // VIDEO IN PICTURE
   setupPictureInPicture() {
     const program = document.querySelector(".program-screen");

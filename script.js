@@ -1001,47 +1001,60 @@ const PocketBroadcast = {
       zIndex: "8",
       pointerEvents: "none"
     });
+const text = document.createElement("span");
 
-        const text = document.createElement("span");
+Object.assign(line.style, {
+  background: "linear-gradient(90deg, #063b70, #087eae, #063b70)",
+  height: "32px",
+  display: "flex",
+  alignItems: "center",
+  boxSizing: "border-box",
+  overflow: "hidden"
+});
 
-    Object.assign(line.style, {
-      background: "linear-gradient(90deg, #063b70, #087eae, #063b70)",
-      height: "26px",
-      display: "flex",
-      alignItems: "center",
-      textShadow: "1px 1px 2px #00305a"
-    });
+const track = document.createElement("div");
 
-    const track = document.createElement("div");
+Object.assign(track.style, {
+  position: "relative",
+  width: "100%",
+  height: "100%",
+  overflow: "hidden"
+});
 
-    Object.assign(track.style, {
-      position: "relative",
-      width: "100%",
-      height: "100%",
-      overflow: "hidden",
-      display: "flex",
-      alignItems: "center",
-      maskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
-      webkitMaskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)"
-    });
+Object.assign(text.style, {
+  position: "absolute",
+  display: "block",
+  top: "0",
+  left: "100%",
+  width: "max-content",
+  maxWidth: "none",
+  whiteSpace: "nowrap",
+  lineHeight: "32px",
+  fontSize: "14px",
+  fontWeight: "bold",
+  animation: "contactScroll 16s linear infinite"
+});
 
-    Object.assign(text.style, {
-      position: "relative",
-      display: "inline-block",
-      whiteSpace: "nowrap",
-      animation: "contactScroll 16s linear infinite"
-    });
+const style = document.createElement("style");
 
-    const style = document.createElement("style");
-    style.textContent = `
-      @keyframes contactScroll {
-        from { left: 100%; transform: translateX(0); }
-        to { left: 0%; transform: translateX(-100%); }
-      }
-    `;
-    document.head.appendChild(style);
-    track.appendChild(text);
-    line.appendChild(track);
+style.textContent = `
+  @keyframes contactScroll {
+    from {
+      left: 100%;
+      transform: translateX(0);
+    }
+    to {
+      left: 0;
+      transform: translateX(-100%);
+    }
+  }
+`;
+
+document.head.appendChild(style);
+
+track.appendChild(text);
+line.appendChild(track);
+        
     let visible = false;
 
     const restore = () => {
@@ -1323,49 +1336,58 @@ if (pip && pipMedia) {
             ctx.restore();
           }
           // MOVING CONTACT LINE IN RECORDING
-          const contact = program.querySelector(
-            "#contact-broadcast-line"
-          );
+const contact = program.querySelector(
+  "#contact-broadcast-line"
+);
+const contactText = contact?.querySelector("span");
 
-          const contactText = contact?.querySelector("span");
+if (contact && contactText) {
+  const p = program.getBoundingClientRect();
+  const r = contact.getBoundingClientRect();
+  const t = contactText.getBoundingClientRect();
+  const s = getComputedStyle(contactText);
 
-          if (contact && contactText) {
-            const p = program.getBoundingClientRect();
-            const r = contact.getBoundingClientRect();
-            const t = contactText.getBoundingClientRect();
-            const s = getComputedStyle(contactText);
+  if (p.width > 0 && p.height > 0) {
+    const sx = canvas.width / p.width;
+    const sy = canvas.height / p.height;
 
-            if (p.width > 0 && p.height > 0) {
-              const sx = canvas.width / p.width;
-              const sy = canvas.height / p.height;
+    const x = (r.left - p.left) * sx;
+    const y = (r.top - p.top) * sy;
+    const w = r.width * sx;
+    const h = r.height * sy;
 
-              ctx.save();
-              ctx.beginPath();
-              ctx.rect(
-                (r.left - p.left) * sx,
-                (r.top - p.top) * sy,
-                r.width * sx,
-                r.height * sy
-              );
-              ctx.clip();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
 
-              ctx.font =
-                `${s.fontWeight} ${parseFloat(s.fontSize) * sy}px Arial`;
-              ctx.fillStyle = s.color;
-              ctx.textAlign = "left";
-              ctx.textBaseline = "middle";
-              ctx.shadowColor = "black";
-              ctx.shadowBlur = 3 * sy;
+    const blue = ctx.createLinearGradient(
+      x, y, x + w, y
+    );
+    blue.addColorStop(0, "#063b70");
+    blue.addColorStop(0.5, "#087eae");
+    blue.addColorStop(1, "#063b70");
 
-              ctx.fillText(
-                contactText.textContent,
-                (t.left - p.left) * sx,
-                (t.top - p.top + t.height / 2) * sy
-              );
+    ctx.fillStyle = blue;
+    ctx.fillRect(x, y, w, h);
 
-              ctx.restore();
-            }
-          }
+    ctx.font =
+      `${s.fontWeight} ${parseFloat(s.fontSize) * sy}px Arial`;
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "black";
+    ctx.shadowBlur = 3 * sy;
+
+    ctx.fillText(
+      contactText.textContent,
+      (t.left - p.left) * sx,
+      y + h / 2
+    );
+
+    ctx.restore();
+  }
+}
           animationFrame = requestAnimationFrame(drawFrame);
         };
 

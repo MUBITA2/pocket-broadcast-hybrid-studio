@@ -22,6 +22,7 @@ const PocketBroadcast = {
     this.setupNewsGraphics();
     this.setupTalkShow();
     this.setupContactAndPlayback();
+    this.setupProgramGraphics();
     console.log("Studio controls are ready.");
   },
 
@@ -1127,6 +1128,104 @@ line.appendChild(track);
     new MutationObserver(restore)
       .observe(program, { childList: true });
   },
+  // GENERAL PROGRAM GRAPHICS
+setupProgramGraphics() {
+  const program = document.querySelector(".program-screen");
+  if (!program) return;
+
+  const panel = document.createElement("div");
+  panel.innerHTML = `
+    <h3>Program Graphics</h3>
+    <input placeholder="Program title">
+    <button type="button">Show Title</button>
+    <button type="button">Hide Title</button>
+
+    <input placeholder="Guest name">
+    <input placeholder="Guest role">
+    <button type="button">Show Guest</button>
+    <button type="button">Hide Guest</button>
+
+    <input placeholder="Coming up next">
+    <button type="button">Show Next</button>
+    <button type="button">Hide Next</button>
+  `;
+
+  program.insertAdjacentElement("afterend", panel);
+
+  const inputs = panel.querySelectorAll("input");
+  const buttons = panel.querySelectorAll("button");
+
+  const makeGraphic = (id, bottom) => {
+    const el = document.createElement("div");
+    el.id = id;
+
+    Object.assign(el.style, {
+      position: "absolute",
+      left: "12px",
+      bottom,
+      maxWidth: "75%",
+      background: "linear-gradient(90deg, #111827, #243b55)",
+      color: "white",
+      borderLeft: "4px solid #38bdf8",
+      padding: "6px 12px",
+      font: "bold 14px Arial",
+      textAlign: "left",
+      overflowWrap: "anywhere",
+      zIndex: "7",
+      pointerEvents: "none"
+    });
+
+    return el;
+  };
+
+  const title = makeGraphic("program-title-graphic", "55px");
+  const guest = makeGraphic("guest-name-graphic", "35px");
+  const next = makeGraphic("coming-next-graphic", "75px");
+
+  const visible = new Set();
+
+  const restore = () => {
+    visible.forEach(el => {
+      if (!program.contains(el)) program.appendChild(el);
+    });
+  };
+
+  const bind = (el, show, hide, getText) => {
+    show.onclick = () => {
+      const value = getText();
+      if (!value) return;
+      el.textContent = value;
+      program.style.position = "relative";
+      visible.add(el);
+      restore();
+    };
+
+    hide.onclick = () => {
+      visible.delete(el);
+      el.remove();
+    };
+  };
+
+  bind(title, buttons[0], buttons[1],
+    () => inputs[0].value.trim());
+
+  bind(guest, buttons[2], buttons[3], () =>
+    inputs[1].value.trim()
+      ? inputs[1].value.trim() +
+        (inputs[2].value.trim()
+          ? " | " + inputs[2].value.trim() : "")
+      : ""
+  );
+
+  bind(next, buttons[4], buttons[5], () =>
+    inputs[3].value.trim()
+      ? "COMING UP NEXT • " + inputs[3].value.trim()
+      : ""
+  );
+
+  new MutationObserver(restore)
+    .observe(program, { childList: true });
+},
   // STUDIO RECORDING SYSTEM
   setupRecording() {
     const startButton = document.getElementById("start-recording");
@@ -1335,6 +1434,54 @@ if (pip && pipMedia) {
 
             ctx.restore();
           }
+          // RECORD GENERAL PROGRAM GRAPHICS
+const programRect = program.getBoundingClientRect();
+
+if (programRect.width > 0 && programRect.height > 0) {
+  const sx = canvas.width / programRect.width;
+  const sy = canvas.height / programRect.height;
+
+  for (const id of [
+    "program-title-graphic",
+    "guest-name-graphic",
+    "coming-next-graphic"
+  ]) {
+    const el = program.querySelector(`#${id}`);
+    if (!el) continue;
+
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+
+    const x = (r.left - programRect.left) * sx;
+    const y = (r.top - programRect.top) * sy;
+    const w = r.width * sx;
+    const h = r.height * sy;
+
+    ctx.save();
+
+    const gradient = ctx.createLinearGradient(x, y, x + w, y);
+    gradient.addColorStop(0, "#111827");
+    gradient.addColorStop(1, "#243b55");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x, y, w, h);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(x, y, 4 * sx, h);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${parseFloat(s.fontSize) * sy}px Arial`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      el.textContent,
+      x + 12 * sx,
+      y + h / 2,
+      Math.max(1, w - 24 * sx)
+    );
+
+    ctx.restore();
+  }
+}
           // MOVING CONTACT LINE IN RECORDING
 const contact = program.querySelector(
   "#contact-broadcast-line"

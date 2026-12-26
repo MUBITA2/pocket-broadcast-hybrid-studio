@@ -748,6 +748,8 @@ const PocketBroadcast = {
     let recordingUrl = null;
     let animationFrame = null;
     let chunks = [];
+        const logo = new Image();
+    logo.src = "./Mubita-tv-logo.png";
 
     startButton.addEventListener("click", async () => {
       const programVideo = program.querySelector("video");
@@ -789,6 +791,22 @@ const PocketBroadcast = {
 
         const drawFrame = () => {
           ctx.drawImage(programVideo, 0, 0, canvas.width, canvas.height);
+
+if (logo.complete && logo.naturalWidth > 0) {
+  const w = canvas.width;
+  const h = canvas.height;
+  const padding = 12 * w / program.clientWidth;
+  const maxWidth = Math.min(110, Math.max(55, program.clientWidth * 0.18)) * w / program.clientWidth;
+  const maxHeight = h * 0.20;
+  const scale = Math.min(maxWidth / logo.naturalWidth, maxHeight / logo.naturalHeight);
+  const logoWidth = logo.naturalWidth * scale;
+  const logoHeight = logo.naturalHeight * scale;
+
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.drawImage(logo, w - padding - logoWidth, padding, logoWidth, logoHeight);
+  ctx.restore();
+}
 
           graphicsVisible = !!document.getElementById("news-broadcast-overlay");
 

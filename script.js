@@ -961,6 +961,7 @@ const PocketBroadcast = {
       }
     }).observe(program, { childList: true });
   },
+
    // CONTACT LINE AND PLAYBACK
   setupContactAndPlayback() {
     const program = document.querySelector(".program-screen");
@@ -990,14 +991,33 @@ const PocketBroadcast = {
       bottom: "0",
       left: "0",
       right: "0",
-      background: "#142b50",
+      overflow: "hidden",
+      background: "transparent",
       color: "white",
-      padding: "5px 10px",
       font: "bold 12px Arial",
-      textAlign: "center",
+      textShadow: "1px 1px 3px black",
       zIndex: "8",
       pointerEvents: "none"
     });
+
+    const text = document.createElement("span");
+
+        Object.assign(text.style, {
+      position: "relative",
+      display: "inline-block",
+      whiteSpace: "nowrap",
+      animation: "contactScroll 16s linear infinite"
+    });
+
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes contactScroll {
+        from { left: 100%; transform: translateX(0); }
+        to { left: 0%; transform: translateX(-100%); }
+      }
+    `;
+    document.head.appendChild(style);
+    line.appendChild(text);
 
     let visible = false;
 
@@ -1009,7 +1029,7 @@ const PocketBroadcast = {
 
     show.onclick = () => {
       if (!input.value.trim()) return;
-      line.textContent = input.value.trim();
+      text.textContent = input.value.trim();
       visible = true;
       program.style.position = "relative";
       restore();
@@ -1021,8 +1041,8 @@ const PocketBroadcast = {
     };
 
     play.onclick = () => {
-      const video = program.querySelector(":scope > video");
-      video?.play().catch(console.error);
+      program.querySelector(":scope > video")
+        ?.play().catch(console.error);
     };
 
     pause.onclick = () => {
@@ -1139,10 +1159,9 @@ if (pip && pipMedia) {
             const sx = canvas.width / screenRect.width;
             const sy = canvas.height / screenRect.height;
              for (const id of [
-              "talk-show-banner",
-              "live-broadcast-indicator",
-              "contact-broadcast-line"
-            ]) {
+             "talk-show-banner",
+             "live-broadcast-indicator"
+              ]) {
               const el = program.querySelector(`#${id}`);
               if (!el) continue;
 
@@ -1241,7 +1260,50 @@ if (pip && pipMedia) {
 
             ctx.restore();
           }
+          // MOVING CONTACT LINE IN RECORDING
+          const contact = program.querySelector(
+            "#contact-broadcast-line"
+          );
 
+          const contactText = contact?.querySelector("span");
+
+          if (contact && contactText) {
+            const p = program.getBoundingClientRect();
+            const r = contact.getBoundingClientRect();
+            const t = contactText.getBoundingClientRect();
+            const s = getComputedStyle(contactText);
+
+            if (p.width > 0 && p.height > 0) {
+              const sx = canvas.width / p.width;
+              const sy = canvas.height / p.height;
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(
+                (r.left - p.left) * sx,
+                (r.top - p.top) * sy,
+                r.width * sx,
+                r.height * sy
+              );
+              ctx.clip();
+
+              ctx.font =
+                `${s.fontWeight} ${parseFloat(s.fontSize) * sy}px Arial`;
+              ctx.fillStyle = s.color;
+              ctx.textAlign = "left";
+              ctx.textBaseline = "middle";
+              ctx.shadowColor = "black";
+              ctx.shadowBlur = 3 * sy;
+
+              ctx.fillText(
+                contactText.textContent,
+                (t.left - p.left) * sx,
+                (t.top - p.top + t.height / 2) * sy
+              );
+
+              ctx.restore();
+            }
+          }
           animationFrame = requestAnimationFrame(drawFrame);
         };
 

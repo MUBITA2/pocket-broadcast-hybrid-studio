@@ -21,6 +21,7 @@ const PocketBroadcast = {
     this.setupChannelManager();
     this.setupNewsGraphics();
     this.setupTalkShow();
+    this.setupContactAndPlayback();
     console.log("Studio controls are ready.");
   },
 
@@ -960,7 +961,77 @@ const PocketBroadcast = {
       }
     }).observe(program, { childList: true });
   },
- 
+   // CONTACT LINE AND PLAYBACK
+  setupContactAndPlayback() {
+    const program = document.querySelector(".program-screen");
+    if (!program) return;
+
+    const panel = document.createElement("div");
+    panel.innerHTML = `
+      <h3>Contact Line & Playback</h3>
+      <input type="text" placeholder="Enter contact message">
+      <button type="button">Show Contact</button>
+      <button type="button">Hide Contact</button>
+      <button type="button">Play Program</button>
+      <button type="button">Pause Program</button>
+    `;
+
+    program.insertAdjacentElement("afterend", panel);
+
+    const input = panel.querySelector("input");
+    const [show, hide, play, pause] =
+      panel.querySelectorAll("button");
+
+    const line = document.createElement("div");
+    line.id = "contact-broadcast-line";
+
+    Object.assign(line.style, {
+      position: "absolute",
+      bottom: "0",
+      left: "0",
+      right: "0",
+      background: "#142b50",
+      color: "white",
+      padding: "5px 10px",
+      font: "bold 12px Arial",
+      textAlign: "center",
+      zIndex: "8",
+      pointerEvents: "none"
+    });
+
+    let visible = false;
+
+    const restore = () => {
+      if (visible && !program.contains(line)) {
+        program.appendChild(line);
+      }
+    };
+
+    show.onclick = () => {
+      if (!input.value.trim()) return;
+      line.textContent = input.value.trim();
+      visible = true;
+      program.style.position = "relative";
+      restore();
+    };
+
+    hide.onclick = () => {
+      visible = false;
+      line.remove();
+    };
+
+    play.onclick = () => {
+      const video = program.querySelector(":scope > video");
+      video?.play().catch(console.error);
+    };
+
+    pause.onclick = () => {
+      program.querySelector(":scope > video")?.pause();
+    };
+
+    new MutationObserver(restore)
+      .observe(program, { childList: true });
+  },
   // STUDIO RECORDING SYSTEM
   setupRecording() {
     const startButton = document.getElementById("start-recording");
@@ -1067,10 +1138,10 @@ if (pip && pipMedia) {
           if (screenRect.width > 0 && screenRect.height > 0) {
             const sx = canvas.width / screenRect.width;
             const sy = canvas.height / screenRect.height;
-
-            for (const id of [
+             for (const id of [
               "talk-show-banner",
-              "live-broadcast-indicator"
+              "live-broadcast-indicator",
+              "contact-broadcast-line"
             ]) {
               const el = program.querySelector(`#${id}`);
               if (!el) continue;
@@ -1086,7 +1157,7 @@ if (pip && pipMedia) {
               ctx.fillStyle = style.backgroundColor;
               ctx.fillRect(x, y, w, h);
 
-              if (id === "talk-show-banner") {
+              if (id === "talk-show-banner" || id === "contact-broadcast-line") {
                 ctx.fillStyle = "#38bdf8";
                 ctx.fillRect(x, y, 4 * sx, h);
               }
@@ -1104,14 +1175,14 @@ if (pip && pipMedia) {
 
                 ctx.fillStyle = ns.color;
                 ctx.font = `${ns.fontWeight} ${fontSize}px Arial`;
-                ctx.textAlign = "left";
+                ctx.textAlign = id === "contact-broadcast-line" ? "center" : "left";
                 ctx.textBaseline = "middle";
                 ctx.fillText(
-                  node.textContent,
-                  tx,
+                node.textContent,
+                 id === "contact-broadcast-line" ? tx + nr.width * sx / 2 : tx,
                   ty + nr.height * sy / 2,
-                  nr.width * sx
-                );
+                     nr.width * sx
+                 );
               }
 
               ctx.restore();

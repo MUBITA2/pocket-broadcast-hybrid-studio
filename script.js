@@ -729,6 +729,8 @@ const PocketBroadcast = {
     console.log("News broadcast graphics are ready.");
   },
 
+  
+ 
   // STUDIO RECORDING SYSTEM
   setupRecording() {
     const startButton = document.getElementById("start-recording");
@@ -743,39 +745,133 @@ const PocketBroadcast = {
 
     let recorder = null;
     let recordingStream = null;
-    let chunks = [];
     let recordingUrl = null;
+    let animationFrame = null;
+    let chunks = [];
 
     startButton.addEventListener("click", async () => {
       const programVideo = program.querySelector("video");
 
       if (!programVideo) {
-        status.textContent =
-          "No video on Program. Select a video or start a camera first.";
+        status.textContent = "No video on Program. Select a video or start a camera first.";
         return;
       }
 
-      if (!window.MediaRecorder) {
-        status.textContent =
-          "Recording is not supported by this browser.";
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+        status.textContent = "Canvas recording is not supported by this browser.";
         return;
       }
 
-      const capture = programVideo.captureStream ||
-                      programVideo.mozCaptureStream;
-
-      if (!capture) {
-        status.textContent =
-          "Program video capture is not supported.";
+      if (!programVideo.videoWidth || !programVideo.videoHeight) {
+        status.textContent = "Wait for the Program video to load, then try again.";
         return;
       }
 
       try {
         await programVideo.play();
 
-        recordingStream = capture.call(programVideo);
+        const canvas = document.createElement("canvas");
+        canvas.width = programVideo.videoWidth;
+        canvas.height = programVideo.videoHeight;
 
-        // Add the connected microphone audio.
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) {
+          throw new Error("Could not create recording canvas.");
+        }
+
+        let tickerX = canvas.width;
+        let graphicsVisible = false;
+
+        const headlineInput = document.getElementById("news-headline");
+        const presenterInput = document.getElementById("news-presenter");
+        const tickerInput = document.getElementById("news-ticker");
+
+        const drawFrame = () => {
+          ctx.drawImage(programVideo, 0, 0, canvas.width, canvas.height);
+
+          graphicsVisible = !!document.getElementById("news-broadcast-overlay");
+
+          if (graphicsVisible) {
+            const w = canvas.width;
+            const h = canvas.height;
+            const scale = w / 1280;
+
+            const headline = headlineInput?.value.trim() || "BREAKING NEWS";
+            const presenter = presenterInput?.value.trim() || "MUBITA TV NEWS";
+            const ticker = tickerInput?.value.trim() || "Welcome to Mubita TV News.";
+
+            const headlineHeight = h * 0.105;
+            const tickerHeight = h * 0.065;
+            const headlineY = h - headlineHeight - tickerHeight;
+
+            ctx.fillStyle = "#0756b8";
+            ctx.fillRect(0, headlineY, w, headlineHeight);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `bold ${Math.max(18,  thirty(scale))}px Arial`;
+            ctx.textBaseline = "middle";
+            ctx.fillText(headline, w * 0.035, headlineY + headlineHeight * 0.43, w * 0.92);
+
+            ctx.font = `bold ${Math.max(12,  eighteen(scale))}px Arial`;
+            ctx.fillText("PRESENTED BY " + presenter, w * 0.035, headlineY + headlineHeight * 0.78, w * 0.92);
+
+            ctx.fillStyle = "#111827";
+            ctx.fillRect(0, h - tickerHeight, w, tickerHeight);
+
+            ctx.fillStyle = "#e11d48";
+            ctx.fillRect(0, h - tickerHeight, w * 0.13, tickerHeight);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `bold ${Math.max(14, twenty(scale))}px Arial`;
+            ctx.textAlign = "center";
+            ctx.fillText("NEWS", w * 0.065, h - tickerHeight / 2);
+
+            ctx.font = `bold ${Math.max(14, twenty(scale))}px Arial`;
+            ctx.textAlign = "left";
+
+            const tickerWidth = ctx.measureText(ticker).width;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(w * 0.15, h - tickerHeight, w * 0.85, tickerHeight);
+            ctx.clip();
+
+            ctx.fillText(ticker, tickerX, h - tickerHeight / 2);
+
+            tickerX -= 2 * scale;
+            if (tickerX < -tickerWidth) tickerX = w;
+
+            ctx.restore();
+          }
+
+          animationFrame = requestAnimationFrame(drawFrame);
+        };
+
+        function thirty(scale) {
+          return 30 * scale;
+        }
+
+        function eighteen(scale) {
+          return 18 * scale;
+        }
+
+        function twenty(scale) {
+          return 20 * scale;
+        }
+
+        drawFrame();
+
+        recordingStream = canvas.captureStream(30);
+
+        const videoAudio = programVideo.captureStream?.() ||
+                           programVideo.mozCaptureStream?.();
+
+        if (videoAudio) {
+          videoAudio.getAudioTracks().forEach(track => {
+            recordingStream.addTrack(track.clone());
+          });
+        }
+
         if (this.microphoneOutput) {
           this.microphoneOutput.getAudioTracks().forEach(track => {
             if (track.readyState === "live") {
@@ -795,9 +891,7 @@ const PocketBroadcast = {
         );
 
         recorder = supportedFormat
-          ? new MediaRecorder(recordingStream, {
-              mimeType: supportedFormat
-            })
+          ? new MediaRecorder(recordingStream, { mimeType: supportedFormat })
           : new MediaRecorder(recordingStream);
 
         chunks = [];
@@ -809,13 +903,13 @@ const PocketBroadcast = {
         };
 
         recorder.onstop = () => {
+          cancelAnimationFrame(animationFrame);
+
           const blob = new Blob(chunks, {
             type: recorder.mimeType || "video/webm"
           });
 
-          if (recordingUrl) {
-            URL.revokeObjectURL(recordingUrl);
-          }
+          if (recordingUrl) URL.revokeObjectURL(recordingUrl);
 
           recordingUrl = URL.createObjectURL(blob);
 
@@ -824,10 +918,9 @@ const PocketBroadcast = {
           download.download = "pocket-broadcast-recording.webm";
           download.hidden = false;
 
-          status.textContent =
-            "Recording saved. You can now play or download it.";
+          status.textContent = "Recording saved. You can now play or download it.";
 
-          recordingStream.getTracks().forEach(track => track.stop());
+          recordingStream?.getTracks().forEach(track => track.stop());
           recordingStream = null;
 
           startButton.disabled = false;
@@ -835,25 +928,25 @@ const PocketBroadcast = {
         };
 
         recorder.onerror = event => {
-          status.textContent =
-            "Recording error: " + event.error.message;
+          status.textContent = "Recording error: " + event.error.message;
         };
 
         recorder.start(1000);
 
         startButton.disabled = true;
         stopButton.disabled = false;
-        status.textContent = "Recording Program...";
+        status.textContent = "Recording Program with broadcast graphics...";
 
       } catch (error) {
+        cancelAnimationFrame(animationFrame);
+
         recordingStream?.getTracks().forEach(track => track.stop());
         recordingStream = null;
 
         startButton.disabled = false;
         stopButton.disabled = true;
 
-        status.textContent =
-          "Could not start recording: " + error.message;
+        status.textContent = "Could not start recording: " + error.message;
       }
     });
 
@@ -864,6 +957,7 @@ const PocketBroadcast = {
       }
     });
   },
+
 
   // TELEVISION CHANNEL MANAGER
   setupChannelManager() {

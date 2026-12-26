@@ -619,28 +619,36 @@ const PocketBroadcast = {
       pointerEvents: "none"
     });
 
-    const headlineBar = document.createElement("div");
+    
+        const headlineBar = document.createElement("div");
 
     Object.assign(headlineBar.style, {
       background: "linear-gradient(90deg, #063b70, #087eae)",
-      padding: "9px 14px",
-      borderLeft: "5px solid #ef4444"
+      padding: "4px 10px",
+      borderLeft: "4px solid #ef4444",
+      boxSizing: "border-box"
     });
 
     const headline = document.createElement("div");
 
     Object.assign(headline.style, {
-      fontSize: "clamp(13px, 2.5vw, 23px)",
+      fontSize: "clamp(10px, 1.5vw, 16px)",
       fontWeight: "bold",
-      lineHeight: "1.3"
+      lineHeight: "1.15",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
     });
 
     const presenter = document.createElement("div");
 
     Object.assign(presenter.style, {
-      fontSize: "11px",
-      marginTop: "4px",
-      color: "#dbeafe"
+      fontSize: "9px",
+      marginTop: "2px",
+      color: "#dbeafe",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
     });
 
     headlineBar.append(headline, presenter);
@@ -653,30 +661,46 @@ const PocketBroadcast = {
       overflow: "hidden",
       background: "#111827",
       borderTop: "2px solid #38bdf8",
-      height: "30px"
+      height: "24px",
+      minHeight: "24px",
+      boxSizing: "border-box"
     });
 
     const tickerLabel = document.createElement("span");
     tickerLabel.textContent = "NEWS";
+
     Object.assign(tickerLabel.style, {
       background: "#dc2626",
-      padding: "5px 10px",
-      fontSize: "11px",
+      padding: "4px 9px",
+      fontSize: "10px",
       fontWeight: "bold",
-      flexShrink: "0"
+      flexShrink: "0",
+      height: "100%",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
     });
 
     const tickerTrack = document.createElement("div");
 
     Object.assign(tickerTrack.style, {
+      flex: "1 1 auto",
+      minWidth: "0",
+      height: "100%",
+      overflow: "hidden",
+      position: "relative"
+    });
+
+    const tickerText = document.createElement("span");
+
+    Object.assign(tickerText.style, {
+      display: "inline-block",
       whiteSpace: "nowrap",
-      fontSize: "12px",
+      fontSize: "11px",
       fontWeight: "bold",
       paddingLeft: "100%",
       animation: "pocketNewsTicker 20s linear infinite"
     });
-
-    const tickerText = document.createElement("span");
 
     tickerTrack.appendChild(tickerText);
     tickerBar.append(tickerLabel, tickerTrack);
@@ -791,8 +815,7 @@ const PocketBroadcast = {
 
         const drawFrame = () => {
           ctx.drawImage(programVideo, 0, 0, canvas.width, canvas.height);
-
-if (logo.complete && logo.naturalWidth > 0) {
+if (logo.complete && logo.naturalWidth > 0 && program.clientWidth > 0) {
   const w = canvas.width;
   const h = canvas.height;
   const padding = 12 * w / program.clientWidth;

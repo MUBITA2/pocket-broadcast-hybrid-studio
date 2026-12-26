@@ -1004,7 +1004,7 @@ const PocketBroadcast = {
 const text = document.createElement("span");
 
 Object.assign(line.style, {
-  background: "linear-gradient(90deg, #063b70, #087eae, #063b70)",
+background: "transparent",
   height: "32px",
   display: "flex",
   alignItems: "center",
@@ -1361,15 +1361,6 @@ if (contact && contactText) {
     ctx.rect(x, y, w, h);
     ctx.clip();
 
-    const blue = ctx.createLinearGradient(
-      x, y, x + w, y
-    );
-    blue.addColorStop(0, "#063b70");
-    blue.addColorStop(0.5, "#087eae");
-    blue.addColorStop(1, "#063b70");
-
-    ctx.fillStyle = blue;
-    ctx.fillRect(x, y, w, h);
 
     ctx.font =
       `${s.fontWeight} ${parseFloat(s.fontSize) * sy}px Arial`;

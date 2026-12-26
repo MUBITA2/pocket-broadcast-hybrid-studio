@@ -10,6 +10,7 @@ const PocketBroadcast = {
   initialize() {
     this.setupNavigation();
     this.setupSwitcher();
+    this.setupPictureInPicture();
     this.setupCamera();
     this.setupCamera02();
     this.setupCamera03();
@@ -753,7 +754,100 @@ const PocketBroadcast = {
     console.log("News broadcast graphics are ready.");
   },
 
-  
+    // VIDEO IN PICTURE
+  setupPictureInPicture() {
+    const program = document.querySelector(".program-screen");
+    const preview = document.querySelector(".preview-screen");
+
+    if (!program || !preview) return;
+
+    const controls = document.createElement("div");
+    const show = document.createElement("button");
+    const hide = document.createElement("button");
+
+    show.type = "button";
+    hide.type = "button";
+    show.textContent = "Show Video in Picture";
+    hide.textContent = "Hide Video in Picture";
+
+    controls.append(show, hide);
+    program.insertAdjacentElement("afterend", controls);
+
+    let overlay = null;
+
+    const removeOverlay = () => {
+      overlay?.remove();
+      overlay = null;
+    };
+
+    show.addEventListener("click", () => {
+      const source = preview.querySelector("video, img");
+      if (!source) {
+        alert("Load a second source into Preview first.");
+        return;
+      }
+
+      removeOverlay();
+
+      overlay = document.createElement("div");
+      overlay.id = "program-pip";
+
+      Object.assign(overlay.style, {
+        position: "absolute",
+        right: "12px",
+        bottom: "25%",
+        width: "35%",
+        aspectRatio: "16 / 9",
+        background: "#000",
+        border: "2px solid white",
+        overflow: "hidden",
+        zIndex: "4",
+        pointerEvents: "none"
+      });
+
+      const media = document.createElement(
+        source.tagName === "VIDEO" ? "video" : "img"
+      );
+
+      if (media.tagName === "VIDEO") {
+        media.autoplay = true;
+        media.playsInline = true;
+        media.muted = true;
+        media.loop = true;
+
+        if (source.srcObject) {
+          media.srcObject = source.srcObject;
+        } else {
+          media.src = source.src;
+          media.currentTime = source.currentTime;
+        }
+      } else {
+        media.src = source.src;
+      }
+
+      Object.assign(media.style, {
+        width: "100%",
+        height: "100%",
+        objectFit: "contain"
+      });
+
+      overlay.appendChild(media);
+      program.style.position = "relative";
+      program.appendChild(overlay);
+
+      if (media.tagName === "VIDEO") {
+        media.play().catch(console.error);
+      }
+    });
+
+    hide.addEventListener("click", removeOverlay);
+
+    new MutationObserver(() => {
+      if (overlay && !program.contains(overlay)) {
+        overlay = null;
+      }
+    }).observe(program, { childList: true });
+  },
  
   // STUDIO RECORDING SYSTEM
   setupRecording() {
@@ -776,7 +870,7 @@ const PocketBroadcast = {
     logo.src = "./Mubita-tv-logo.png";
 
     startButton.addEventListener("click", async () => {
-      const programVideo = program.querySelector("video");
+      const programVideo = program.querySelector(":scope > video");
 
       if (!programVideo) {
         status.textContent = "No video on Program. Select a video or start a camera first.";
@@ -831,6 +925,30 @@ if (logo.complete && logo.naturalWidth > 0 && program.clientWidth > 0) {
   ctx.restore();
 }
 
+const pip = program.querySelector("#program-pip");
+const pipMedia = pip?.querySelector("video, img");
+
+if (pip && pipMedia) {
+  const p = program.getBoundingClientRect();
+  const r = pip.getBoundingClientRect();
+
+  const ready = pipMedia.tagName === "VIDEO"
+    ? pipMedia.readyState >= 2
+    : pipMedia.complete && pipMedia.naturalWidth > 0;
+
+  if (ready && p.width > 0 && p.height > 0) {
+    const sx = canvas.width / p.width;
+    const sy = canvas.height / p.height;
+
+    ctx.drawImage(
+      pipMedia,
+      (r.left - p.left) * sx,
+      (r.top - p.top) * sy,
+      r.width * sx,
+      r.height * sy
+    );
+  }
+}
           graphicsVisible = !!document.getElementById("news-broadcast-overlay");
 
           if (graphicsVisible) {

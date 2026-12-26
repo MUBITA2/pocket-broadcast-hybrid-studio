@@ -973,14 +973,16 @@ const PocketBroadcast = {
       <input type="text" placeholder="Enter contact message">
       <button type="button">Show Contact</button>
       <button type="button">Hide Contact</button>
+            <button type="button">Previous</button>
       <button type="button">Play Program</button>
       <button type="button">Pause Program</button>
+      <button type="button">Next</button>
     `;
 
     program.insertAdjacentElement("afterend", panel);
 
     const input = panel.querySelector("input");
-    const [show, hide, play, pause] =
+        const [show, hide, previous, play, pause, next] =
       panel.querySelectorAll("button");
 
     const line = document.createElement("div");
@@ -1000,9 +1002,30 @@ const PocketBroadcast = {
       pointerEvents: "none"
     });
 
-    const text = document.createElement("span");
+        const text = document.createElement("span");
 
-        Object.assign(text.style, {
+    Object.assign(line.style, {
+      background: "linear-gradient(90deg, #063b70, #087eae, #063b70)",
+      height: "26px",
+      display: "flex",
+      alignItems: "center",
+      textShadow: "1px 1px 2px #00305a"
+    });
+
+    const track = document.createElement("div");
+
+    Object.assign(track.style, {
+      position: "relative",
+      width: "100%",
+      height: "100%",
+      overflow: "hidden",
+      display: "flex",
+      alignItems: "center",
+      maskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+      webkitMaskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)"
+    });
+
+    Object.assign(text.style, {
       position: "relative",
       display: "inline-block",
       whiteSpace: "nowrap",
@@ -1017,8 +1040,8 @@ const PocketBroadcast = {
       }
     `;
     document.head.appendChild(style);
-    line.appendChild(text);
-
+    track.appendChild(text);
+    line.appendChild(track);
     let visible = false;
 
     const restore = () => {
@@ -1048,7 +1071,46 @@ const PocketBroadcast = {
     pause.onclick = () => {
       program.querySelector(":scope > video")?.pause();
     };
+    const history = [];
+    let index = -1;
 
+    const updateButtons = () => {
+      previous.disabled = index <= 0;
+      next.disabled = index >= history.length - 1;
+    };
+
+    const rememberVideo = () => {
+      const video = program.querySelector(":scope > video");
+      const src = video?.getAttribute("src");
+
+      if (!src || history[index] === src) return;
+
+      history.splice(index + 1);
+      history.push(src);
+      index = history.length - 1;
+      updateButtons();
+    };
+
+    const goToVideo = (target) => {
+      if (target < 0 || target >= history.length) return;
+
+      const video = program.querySelector(":scope > video");
+      if (!video || video.srcObject) return;
+
+      index = target;
+      video.src = history[index];
+      video.play().catch(console.error);
+      updateButtons();
+    };
+
+    previous.onclick = () => goToVideo(index - 1);
+    next.onclick = () => goToVideo(index + 1);
+
+    new MutationObserver(rememberVideo)
+      .observe(program, { childList: true });
+
+    rememberVideo();
+    updateButtons();
     new MutationObserver(restore)
       .observe(program, { childList: true });
   },

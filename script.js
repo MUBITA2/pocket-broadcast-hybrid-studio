@@ -754,7 +754,7 @@ const PocketBroadcast = {
 
     console.log("News broadcast graphics are ready.");
   },
-  // TALK SHOW GRAPHICS
+    // TALK SHOW GRAPHICS
   setupTalkShow() {
     const program = document.querySelector(".program-screen");
     if (!program) return;
@@ -767,30 +767,73 @@ const PocketBroadcast = {
       <input placeholder="Guest name">
       <button type="button">Show Banner</button>
       <button type="button">Hide Banner</button>
+      <button type="button">Show LIVE</button>
+      <button type="button">Hide LIVE</button>
     `;
 
     program.insertAdjacentElement("afterend", panel);
 
     const [title, host, guest] = panel.querySelectorAll("input");
-    const [show, hide] = panel.querySelectorAll("button");
+    const [show, hide, showLive, hideLive] =
+      panel.querySelectorAll("button");
+
     const banner = document.createElement("div");
+    banner.id = "talk-show-banner";
 
     Object.assign(banner.style, {
       position: "absolute",
-      bottom: "0",
-      left: "0",
-      right: "0",
-      padding: "10px",
+      bottom: "12px",
+      left: "12px",
+      right: "auto",
+      width: "fit-content",
+      maxWidth: "65%",
+      padding: "6px 10px",
+      borderRadius: "5px",
       background: "#142b50",
       color: "white",
-      borderLeft: "5px solid #38bdf8",
+      borderLeft: "4px solid #38bdf8",
+      fontSize: "12px",
+      lineHeight: "1.25",
+      overflowWrap: "anywhere",
       zIndex: "6",
       pointerEvents: "none"
     });
 
-    show.addEventListener("click", () => {
-      banner.replaceChildren();
+    const live = document.createElement("div");
+    live.id = "live-broadcast-indicator";
+    live.textContent = "● LIVE";
 
+    Object.assign(live.style, {
+      position: "absolute",
+      top: "12px",
+      left: "12px",
+      background: "#dc2626",
+      color: "white",
+      padding: "4px 8px",
+      borderRadius: "4px",
+      fontSize: "12px",
+      fontWeight: "bold",
+      fontFamily: "Arial, sans-serif",
+      zIndex: "7",
+      pointerEvents: "none"
+    });
+
+    let bannerVisible = false;
+    let liveVisible = false;
+
+    const restoreGraphics = () => {
+      program.style.position = "relative";
+
+      if (bannerVisible && !program.contains(banner)) {
+        program.appendChild(banner);
+      }
+
+      if (liveVisible && !program.contains(live)) {
+        program.appendChild(live);
+      }
+    };
+
+    show.addEventListener("click", () => {
       const heading = document.createElement("strong");
       heading.textContent = title.value.trim() || "Talk Show";
 
@@ -800,22 +843,28 @@ const PocketBroadcast = {
         guest.value.trim() && `Guest: ${guest.value.trim()}`
       ].filter(Boolean).join(" | ");
 
-      banner.append(heading, names);
-      program.style.position = "relative";
-      program.appendChild(banner);
+      banner.replaceChildren(heading, names);
+      bannerVisible = true;
+      restoreGraphics();
     });
 
-    hide.addEventListener("click", () => banner.remove());
+    hide.addEventListener("click", () => {
+      bannerVisible = false;
+      banner.remove();
+    });
 
-    new MutationObserver(() => {
-      if (banner.parentNode === null && visible) {
-        program.appendChild(banner);
-      }
-    }).observe(program, { childList: true });
+    showLive.addEventListener("click", () => {
+      liveVisible = true;
+      restoreGraphics();
+    });
 
-    let visible = false;
-    show.addEventListener("click", () => { visible = true; });
-    hide.addEventListener("click", () => { visible = false; });
+    hideLive.addEventListener("click", () => {
+      liveVisible = false;
+      live.remove();
+    });
+
+    new MutationObserver(restoreGraphics)
+      .observe(program, { childList: true });
   },
     // VIDEO IN PICTURE
   setupPictureInPicture() {
@@ -1012,6 +1061,62 @@ if (pip && pipMedia) {
     );
   }
 }
+                    // RECORD TALK SHOW BANNER AND LIVE INDICATOR
+          const screenRect = program.getBoundingClientRect();
+
+          if (screenRect.width > 0 && screenRect.height > 0) {
+            const sx = canvas.width / screenRect.width;
+            const sy = canvas.height / screenRect.height;
+
+            for (const id of [
+              "talk-show-banner",
+              "live-broadcast-indicator"
+            ]) {
+              const el = program.querySelector(`#${id}`);
+              if (!el) continue;
+
+              const r = el.getBoundingClientRect();
+              const style = getComputedStyle(el);
+              const x = (r.left - screenRect.left) * sx;
+              const y = (r.top - screenRect.top) * sy;
+              const w = r.width * sx;
+              const h = r.height * sy;
+
+              ctx.save();
+              ctx.fillStyle = style.backgroundColor;
+              ctx.fillRect(x, y, w, h);
+
+              if (id === "talk-show-banner") {
+                ctx.fillStyle = "#38bdf8";
+                ctx.fillRect(x, y, 4 * sx, h);
+              }
+
+              const textNodes = el.children.length
+                ? Array.from(el.children)
+                : [el];
+
+              for (const node of textNodes) {
+                const nr = node.getBoundingClientRect();
+                const ns = getComputedStyle(node);
+                const tx = (nr.left - screenRect.left) * sx;
+                const ty = (nr.top - screenRect.top) * sy;
+                const fontSize = parseFloat(ns.fontSize) * sy;
+
+                ctx.fillStyle = ns.color;
+                ctx.font = `${ns.fontWeight} ${fontSize}px Arial`;
+                ctx.textAlign = "left";
+                ctx.textBaseline = "middle";
+                ctx.fillText(
+                  node.textContent,
+                  tx,
+                  ty + nr.height * sy / 2,
+                  nr.width * sx
+                );
+              }
+
+              ctx.restore();
+            }
+          }
           graphicsVisible = !!document.getElementById("news-broadcast-overlay");
 
           if (graphicsVisible) {

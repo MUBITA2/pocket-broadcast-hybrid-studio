@@ -18,6 +18,7 @@ const PocketBroadcast = {
     this.setupMicrophone();
     this.setupRecording();
     this.setupChannelManager();
+    this.setupNewsGraphics();
     console.log("Studio controls are ready.");
   },
 
@@ -589,6 +590,145 @@ const PocketBroadcast = {
     });
   },
   
+  // NEWS BROADCAST GRAPHICS
+  setupNewsGraphics() {
+    const headlineInput = document.getElementById("news-headline");
+    const presenterInput = document.getElementById("news-presenter");
+    const tickerInput = document.getElementById("news-ticker");
+    const showButton = document.getElementById("show-news-graphics");
+    const hideButton = document.getElementById("hide-news-graphics");
+    const programScreen = document.querySelector(".program-screen");
+
+    if (!headlineInput || !presenterInput || !tickerInput ||
+        !showButton || !hideButton || !programScreen) return;
+
+    let graphicsVisible = false;
+
+    const graphics = document.createElement("div");
+    graphics.id = "news-broadcast-overlay";
+
+    Object.assign(graphics.style, {
+      position: "absolute",
+      left: "0",
+      right: "0",
+      bottom: "0",
+      zIndex: "5",
+      color: "white",
+      textAlign: "left",
+      fontFamily: "Arial, sans-serif",
+      pointerEvents: "none"
+    });
+
+    const headlineBar = document.createElement("div");
+
+    Object.assign(headlineBar.style, {
+      background: "linear-gradient(90deg, #063b70, #087eae)",
+      padding: "9px 14px",
+      borderLeft: "5px solid #ef4444"
+    });
+
+    const headline = document.createElement("div");
+
+    Object.assign(headline.style, {
+      fontSize: "clamp(13px, 2.5vw, 23px)",
+      fontWeight: "bold",
+      lineHeight: "1.3"
+    });
+
+    const presenter = document.createElement("div");
+
+    Object.assign(presenter.style, {
+      fontSize: "11px",
+      marginTop: "4px",
+      color: "#dbeafe"
+    });
+
+    headlineBar.append(headline, presenter);
+
+    const tickerBar = document.createElement("div");
+
+    Object.assign(tickerBar.style, {
+      display: "flex",
+      alignItems: "center",
+      overflow: "hidden",
+      background: "#111827",
+      borderTop: "2px solid #38bdf8",
+      height: "30px"
+    });
+
+    const tickerLabel = document.createElement("span");
+    tickerLabel.textContent = "NEWS";
+    Object.assign(tickerLabel.style, {
+      background: "#dc2626",
+      padding: "5px 10px",
+      fontSize: "11px",
+      fontWeight: "bold",
+      flexShrink: "0"
+    });
+
+    const tickerTrack = document.createElement("div");
+
+    Object.assign(tickerTrack.style, {
+      whiteSpace: "nowrap",
+      fontSize: "12px",
+      fontWeight: "bold",
+      paddingLeft: "100%",
+      animation: "pocketNewsTicker 20s linear infinite"
+    });
+
+    const tickerText = document.createElement("span");
+
+    tickerTrack.appendChild(tickerText);
+    tickerBar.append(tickerLabel, tickerTrack);
+    graphics.append(headlineBar, tickerBar);
+
+    const animationStyle = document.createElement("style");
+    animationStyle.textContent = `
+      @keyframes pocketNewsTicker {
+        from { transform: translateX(0); }
+        to { transform: translateX(-100%); }
+      }
+    `;
+    document.head.appendChild(animationStyle);
+
+    const updateGraphics = () => {
+      headline.textContent =
+        headlineInput.value.trim() || "BREAKING NEWS";
+
+      presenter.textContent =
+        presenterInput.value.trim()
+          ? "PRESENTED BY " + presenterInput.value.trim()
+          : "";
+
+      tickerText.textContent =
+        tickerInput.value.trim() || "Welcome to Mubita TV News.";
+    };
+
+    const observer = new MutationObserver(() => {
+      if (graphicsVisible && !programScreen.contains(graphics)) {
+        programScreen.appendChild(graphics);
+      }
+    });
+
+    observer.observe(programScreen, { childList: true });
+
+    showButton.addEventListener("click", () => {
+      updateGraphics();
+      graphicsVisible = true;
+
+      if (!programScreen.contains(graphics)) {
+        programScreen.appendChild(graphics);
+      }
+    });
+
+    hideButton.addEventListener("click", () => {
+      graphicsVisible = false;
+      graphics.remove();
+    });
+
+    console.log("News broadcast graphics are ready.");
+  },
+
   // STUDIO RECORDING SYSTEM
   setupRecording() {
     const startButton = document.getElementById("start-recording");

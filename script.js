@@ -1094,7 +1094,7 @@ const PocketBroadcast = {
 
     Object.assign(banner.style, {
       position: "absolute",
-      bottom: "6px",
+      bottom: "40px",
       left: "12px",
       right: "auto",
       width: "fit-content",
@@ -1535,8 +1535,7 @@ setupProgramGraphics() {
 
     return el;
   };
-
-  const title = makeGraphic("program-title-graphic", "55px");
+const title = makeGraphic("program-title-graphic", "40px");
   const guest = makeGraphic("guest-name-graphic", "35px");
   const next = makeGraphic("coming-next-graphic", "75px");
 

@@ -1094,18 +1094,18 @@ const PocketBroadcast = {
 
     Object.assign(banner.style, {
       position: "absolute",
-      bottom: "12px",
+      bottom: "6px",
       left: "12px",
       right: "auto",
       width: "fit-content",
       maxWidth: "65%",
-      padding: "6px 10px",
+      padding: "4px 8px",
       borderRadius: "5px",
       background: "#142b50",
       color: "white",
       borderLeft: "4px solid #38bdf8",
       fontSize: "12px",
-      lineHeight: "1.25",
+      lineHeight: "1.15",
       overflowWrap: "anywhere",
       zIndex: "6",
       pointerEvents: "none"

@@ -1908,7 +1908,7 @@ if (pip && pipMedia) {
 
             ctx.fillText(ticker, tickerX, h - tickerHeight / 2);
 
-            tickerX -= 2 * scale;
+            tickerX -= 1.5 * scale;
             if (tickerX < -tickerWidth) tickerX = w;
 
             ctx.restore();

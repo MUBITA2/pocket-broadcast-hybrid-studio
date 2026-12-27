@@ -1722,9 +1722,23 @@ stopButton.addEventListener("click", () => {
         await programVideo.play();
 
         const canvas = document.createElement("canvas");
-        canvas.width = programVideo.videoWidth;
-        canvas.height = programVideo.videoHeight;
 
+const maxWidth = 1280;
+const maxHeight = 720;
+
+const scale = Math.min(
+  1,
+  maxWidth / programVideo.videoWidth,
+  maxHeight / programVideo.videoHeight
+);
+
+canvas.width = Math.round(programVideo.videoWidth * scale);
+canvas.height = Math.round(programVideo.videoHeight * scale);
+
+const ctx = canvas.getContext("2d", {
+  alpha: false,
+  desynchronized: true
+});
         const ctx = canvas.getContext("2d");
 
         if (!ctx) {
@@ -2009,7 +2023,7 @@ if (contact && contactText) {
 
         drawFrame();
 
-        recordingStream = canvas.captureStream(30);
+       recordingStream = canvas.captureStream(24);
 
         const videoAudio = programVideo.captureStream?.() ||
                            programVideo.mozCaptureStream?.();

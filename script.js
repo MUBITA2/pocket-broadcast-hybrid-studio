@@ -1348,18 +1348,20 @@ setInterval(() => {
     line.id = "contact-broadcast-line";
 
     Object.assign(line.style, {
-      position: "absolute",
-      bottom: "0",
-      left: "0",
-      right: "0",
-      overflow: "hidden",
-      background: "transparent",
-      color: "white",
-      font: "bold 12px Arial",
-      textShadow: "1px 1px 3px black",
-      zIndex: "8",
-      pointerEvents: "none"
-    });
+  position: "absolute",
+  bottom: "0",
+  left: "0",
+  right: "0",
+  height: "32px",
+  overflow: "hidden",
+  background: "linear-gradient(90deg, #142b50, #111827)",
+  borderTop: "2px solid #38bdf8",
+  color: "white",
+  font: "bold 14px Arial",
+  textShadow: "1px 1px 3px black",
+  zIndex: "8",
+  pointerEvents: "none"
+});
 const text = document.createElement("span");
 
 Object.assign(line.style, {

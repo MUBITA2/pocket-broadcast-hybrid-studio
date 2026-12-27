@@ -20,6 +20,7 @@ const PocketBroadcast = {
     this.setupRecording();
     this.setupChannelManager();
     this.setupNewsGraphics();
+    this.setupNewsCountdown();
     this.setupTalkShow();
     this.setupContactAndPlayback();
     this.setupProgramGraphics();
@@ -593,7 +594,238 @@ const PocketBroadcast = {
       status.textContent = "DISCONNECTED";
     });
   },
-  
+     // MUBITA TV NEWS COUNTDOWN
+  setupNewsCountdown() {
+    const program = document.querySelector(".program-screen");
+    if (!program) return;
+
+    const panel = document.createElement("div");
+    panel.innerHTML = `
+      <h3>News Countdown</h3>
+      <button type="button">Start 30s Countdown</button>
+      <button type="button">Restart Countdown</button>
+      <button type="button">Hide Countdown</button>
+      <span>Ready</span>
+    `;
+
+    program.insertAdjacentElement("afterend", panel);
+
+    const [start, restart, hide] =
+      panel.querySelectorAll("button");
+    const status = panel.querySelector("span");
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1280;
+    canvas.height = 720;
+    canvas.id = "news-countdown-canvas";
+
+    Object.assign(canvas.style, {
+      position: "absolute",
+      inset: "0",
+      width: "100%",
+      height: "100%",
+      zIndex: "10",
+      pointerEvents: "none"
+    });
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let started = 0;
+    let frame = null;
+    let active = false;
+
+    const continents = [
+      [[-165,65],[-130,70],[-110,55],[-85,50],
+       [-65,45],[-80,25],[-100,18],[-120,35],[-150,55]],
+      [[-80,10],[-50,5],[-35,-10],[-50,-30],
+       [-70,-55],[-80,-15]],
+      [[-17,35],[10,37],[35,30],[50,10],
+       [35,-35],[15,-35],[-5,-5],[-17,15]],
+      [[-10,36],[-10,60],[20,72],[65,70],
+       [120,55],[150,45],[125,15],[95,5],
+       [75,25],[45,30],[30,42]],
+      [[112,-12],[145,-10],[155,-28],
+       [135,-40],[112,-30]],
+      [[-55,60],[-20,70],[-35,83],[-60,80]]
+    ];
+
+    const globe = (cx, cy, r, angle) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      const sea = ctx.createRadialGradient(
+        cx - r * 0.4, cy - r * 0.5, 0,
+        cx, cy, r * 1.3
+      );
+      sea.addColorStop(0, "#3fc9ff");
+      sea.addColorStop(0.5, "#075ca8");
+      sea.addColorStop(1, "#010b28");
+      ctx.fillStyle = sea;
+      ctx.fillRect(cx-r, cy-r, r*2, r*2);
+
+      const project = (lon, lat) => {
+        const a = lon * Math.PI / 180 + angle;
+        const b = lat * Math.PI / 180;
+        return {
+          x: cx + r * Math.cos(b) * Math.sin(a),
+          y: cy - r * Math.sin(b),
+          z: Math.cos(b) * Math.cos(a)
+        };
+      };
+
+      ctx.fillStyle = "#78dcff";
+      for (const polygon of continents) {
+        const points = polygon.map(p => project(...p));
+        if (points.some(p => p.z < 0.05)) continue;
+        ctx.beginPath();
+        points.forEach((p, i) =>
+          i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)
+        );
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = "rgba(160,225,255,0.45)";
+      ctx.lineWidth = 1.5;
+
+      const trace = points => {
+        ctx.beginPath();
+        let visible = false;
+        for (const p of points) {
+          if (p.z <= 0) {
+            visible = false;
+          } else {
+            if (visible) ctx.lineTo(p.x, p.y);
+            else ctx.moveTo(p.x, p.y);
+            visible = true;
+          }
+        }
+        ctx.stroke();
+      };
+
+      for (let lat = -60; lat <= 60; lat += 30) {
+        const points = [];
+        for (let lon = -180; lon <= 180; lon += 3)
+          points.push(project(lon, lat));
+        trace(points);
+      }
+
+      for (let lon = -180; lon < 180; lon += 30) {
+        const points = [];
+        for (let lat = -90; lat <= 90; lat += 3)
+          points.push(project(lon, lat));
+        trace(points);
+      }
+
+      const shade = ctx.createLinearGradient(cx-r, 0, cx+r, 0);
+      shade.addColorStop(0, "transparent");
+      shade.addColorStop(1, "rgba(0,0,20,0.7)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx-r, cy-r, r*2, r*2);
+      ctx.restore();
+
+      ctx.strokeStyle = "#75d9ff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+
+    const draw = () => {
+      if (!active) return;
+
+      const elapsed = (performance.now() - started) / 1000;
+      const remaining = Math.max(0, 30 - Math.floor(elapsed));
+      const angle = elapsed * 0.22;
+
+      ctx.clearRect(0, 0, 1280, 720);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      if (remaining === 0) {
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(32, 32, 150, 48);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 28px Arial";
+        ctx.fillText("● LIVE", 107, 57);
+        status.textContent = "LIVE";
+        return;
+      }
+
+      const bg = ctx.createLinearGradient(0, 0, 1280, 720);
+      bg.addColorStop(0, "#020b22");
+      bg.addColorStop(0.5, "#063d79");
+      bg.addColorStop(1, "#080c24");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      const sweep = (elapsed * 110) % 1800 - 300;
+      ctx.save();
+      ctx.translate(sweep, 0);
+      ctx.transform(1, 0, -0.55, 1, 0, 0);
+      ctx.fillStyle = "rgba(40,170,255,0.12)";
+      ctx.fillRect(0, 0, 180, 720);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(180, 0, 7, 720);
+      ctx.restore();
+
+      globe(640, 230, 135, angle);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 54px Arial";
+      ctx.fillText("MUBITA TV NEWS", 640, 420);
+
+      ctx.font = "bold 24px Arial";
+      ctx.fillStyle = "#a5ddff";
+      ctx.fillText("BROADCAST STARTING IN", 640, 480);
+
+      ctx.fillStyle = remaining <= 10 ? "#ff4545" : "#ffffff";
+      ctx.font = "bold 88px monospace";
+      ctx.fillText(
+        "00:" + String(remaining).padStart(2, "0"),
+        640, 555
+      );
+
+      ctx.fillStyle = "#142c4b";
+      ctx.fillRect(240, 650, 800, 10);
+      ctx.fillStyle = remaining <= 10 ? "#ef4444" : "#38bdf8";
+      ctx.fillRect(240, 650, 800 * remaining / 30, 10);
+
+      status.textContent = `00:${String(remaining).padStart(2, "0")}`;
+      frame = requestAnimationFrame(draw);
+    };
+
+    const restore = () => {
+      if (active && !program.contains(canvas)) {
+        program.appendChild(canvas);
+      }
+    };
+
+    const begin = () => {
+      cancelAnimationFrame(frame);
+      active = true;
+      started = performance.now();
+      program.style.position = "relative";
+      restore();
+      draw();
+    };
+
+    start.onclick = begin;
+    restart.onclick = begin;
+
+    hide.onclick = () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      canvas.remove();
+      status.textContent = "Hidden";
+    };
+
+    new MutationObserver(restore)
+      .observe(program, { childList: true });
+  },
   // NEWS BROADCAST GRAPHICS
   setupNewsGraphics() {
     const headlineInput = document.getElementById("news-headline");
@@ -1390,6 +1622,15 @@ stopButton.addEventListener("click", () => {
 
         const drawFrame = () => {
           ctx.drawImage(programVideo, 0, 0, canvas.width, canvas.height);
+                    const countdown = program.querySelector(
+            "#news-countdown-canvas"
+          );
+
+          if (countdown) {
+            ctx.drawImage(
+              countdown, 0, 0, canvas.width, canvas.height
+            );
+          }
 if (logo.complete && logo.naturalWidth > 0 && program.clientWidth > 0) {
   const w = canvas.width;
   const h = canvas.height;

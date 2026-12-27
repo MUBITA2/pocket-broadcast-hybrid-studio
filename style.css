@@ -552,19 +552,20 @@ footer {
 /* MUBITA TV ON-SCREEN LOGO */
 .program-screen {
   position: relative;
+  container-type: inline-size;
 }
 
 .program-screen:has(video, img)::after {
   content: "";
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: clamp(55px, 18%, 110px);
+  top: 3%;
+  right: 3%;
+  width: 18%;
   height: 20%;
   background: url("./Mubita-tv-logo.png") center / contain no-repeat;
   pointer-events: none;
-  z-index: 3;
-  opacity: 0.5;
+  z-index: 10;
+  opacity: 0.9;
 }
 /* NEWS GRAPHICS CONTROLS */
 

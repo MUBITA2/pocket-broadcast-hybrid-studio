@@ -634,7 +634,77 @@ const PocketBroadcast = {
     let started = 0;
     let frame = null;
     let active = false;
+    let soundContext = null;
+    let soundBus = null;
+    let soundMonitor = null;
+    let lastSecond = null;
+    const soundNotes = new Set();
 
+    const prepareSound = () => {
+      if (!soundContext) {
+        soundContext = new AudioContext();
+        soundBus = soundContext.createGain();
+        soundBus.gain.value = 0.35;
+        soundMonitor = soundContext.createGain();
+        soundBus.connect(soundMonitor);
+        soundMonitor.connect(soundContext.destination);
+
+        const output = soundContext.createMediaStreamDestination();
+        soundBus.connect(output);
+        this.countdownAudioOutput = output.stream;
+      }
+      if (soundContext.state === "suspended") {
+        soundContext.resume().catch(console.error);
+      }
+    };
+
+    const stopSound = () => {
+      soundNotes.forEach(note => {
+        try { note.stop(); } catch {}
+      });
+      soundNotes.clear();
+    };
+
+    const tone = (frequency, delay, duration, level = 0.25) => {
+      if (!soundContext || soundContext.state !== "running") return;
+      const now = soundContext.currentTime + delay;
+      const note = soundContext.createOscillator();
+      const gain = soundContext.createGain();
+
+      note.type = "sine";
+      note.frequency.value = frequency;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      note.connect(gain);
+      gain.connect(soundBus);
+      soundNotes.add(note);
+      note.onended = () => {
+        soundNotes.delete(note);
+        note.disconnect();
+        gain.disconnect();
+      };
+      note.start(now);
+      note.stop(now + duration);
+    };
+
+    const playCountdownSound = remaining => {
+      if (remaining === lastSecond) return;
+      lastSecond = remaining;
+
+      if (remaining === 30) {
+        tone(220, 0, 0.45);
+        tone(330, 0.18, 0.45);
+        tone(440, 0.36, 0.65);
+      } else if (remaining <= 3 && remaining > 0) {
+        tone(880, 0, 0.22);
+      } else if (remaining <= 10 && remaining > 3) {
+        tone(440, 0, 0.09, 0.15);
+      } else if (remaining === 0) {
+        tone(660, 0, 0.35);
+        tone(880, 0.18, 0.65);
+      }
+    };
     const continents = [
       [[-165,65],[-130,70],[-110,55],[-85,50],
        [-65,45],[-80,25],[-100,18],[-120,35],[-150,55]],
@@ -740,6 +810,7 @@ const PocketBroadcast = {
       const elapsed = (performance.now() - started) / 1000;
       const remaining = Math.max(0, 30 - Math.floor(elapsed));
       const angle = elapsed * 0.22;
+      playCountdownSound(remaining);
 
       ctx.clearRect(0, 0, 1280, 720);
       ctx.textAlign = "center";
@@ -805,6 +876,9 @@ const PocketBroadcast = {
     };
 
     const begin = () => {
+            prepareSound();
+     
+      lastSecond = null;
       cancelAnimationFrame(frame);
       active = true;
       started = performance.now();
@@ -817,6 +891,7 @@ const PocketBroadcast = {
     restart.onclick = begin;
 
     hide.onclick = () => {
+            stopSound();
       active = false;
       cancelAnimationFrame(frame);
       canvas.remove();
@@ -1906,7 +1981,13 @@ if (contact && contactText) {
             }
           });
         }
-
+        if (this.countdownAudioOutput) {
+          this.countdownAudioOutput.getAudioTracks().forEach(track => {
+            if (track.readyState === "live") {
+              recordingStream.addTrack(track.clone());
+            }
+          });
+        }
         const formats = [
           "video/webm;codecs=vp9,opus",
           "video/webm;codecs=vp8,opus",

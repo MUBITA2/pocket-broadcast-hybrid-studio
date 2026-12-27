@@ -177,7 +177,49 @@
 <button id="stop-auto-swap" type="button">Stop Auto Swap</button>
           <span id="switcher-message">Switcher ready</span>
         </div>
-        
+        <div class="green-screen-controls">
+  <h3>Green Screen Studio</h3>
+
+  <label for="chroma-background">
+    Background Image or Video
+  </label>
+  <input id="chroma-background"
+         type="file"
+         accept="image/*,video/*">
+
+  <label for="chroma-color">Key Color</label>
+  <input id="chroma-color"
+         type="color"
+         value="#00ff00">
+
+  <label for="chroma-sensitivity">
+    Sensitivity
+  </label>
+  <input id="chroma-sensitivity"
+         type="range"
+         min="0"
+         max="255"
+         value="100">
+
+  <label for="chroma-smoothing">
+    Edge Smoothing
+  </label>
+  <input id="chroma-smoothing"
+         type="range"
+         min="0"
+         max="100"
+         value="20">
+
+  <button id="enable-chroma" type="button">
+    Enable Green Screen
+  </button>
+
+  <button id="disable-chroma" type="button">
+    Disable Green Screen
+  </button>
+
+  <span id="chroma-message">Green screen off</span>
+        </div>
       </section>
             <section id="cameras" class="equipment-section">
         <div class="section-heading">

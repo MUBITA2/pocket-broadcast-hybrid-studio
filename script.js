@@ -1515,20 +1515,21 @@ setupProgramGraphics() {
   const inputs = panel.querySelectorAll("input");
   const buttons = panel.querySelectorAll("button");
 
-  const makeGraphic = (id, bottom) => {
+    const makeGraphic = (id, bottom) => {
     const el = document.createElement("div");
     el.id = id;
 
     Object.assign(el.style, {
       position: "absolute",
-      left: "12px",
+      left: "0",
+      right: "0",
       bottom,
-      maxWidth: "75%",
+      boxSizing: "border-box",
       background: "linear-gradient(90deg, #111827, #243b55)",
       color: "white",
-      borderLeft: "4px solid #38bdf8",
+      borderLeft: "5px solid #38bdf8",
       padding: "6px 12px",
-      font: "bold 14px Arial",
+      font: "bold clamp(12px, 3.5cqw, 22px) Arial",
       textAlign: "left",
       overflowWrap: "anywhere",
       zIndex: "7",
@@ -1537,16 +1538,29 @@ setupProgramGraphics() {
 
     return el;
   };
-const title = makeGraphic("program-title-graphic", "40px");
-  const guest = makeGraphic("guest-name-graphic", "35px");
-  const next = makeGraphic("coming-next-graphic", "75px");
 
-  const visible = new Set();
+  const title = makeGraphic("program-title-graphic", "32px");
+  const guest = makeGraphic("guest-name-graphic", "64px");
+  const next = makeGraphic("coming-next-graphic", "96px");
+    const visible = new Set();
+
+  const stackBanners = () => {
+    let bottom = 32;
+
+    for (const el of [title, guest, next]) {
+      if (!visible.has(el)) continue;
+
+      el.style.bottom = `${bottom}px`;
+      bottom += el.offsetHeight;
+    }
+  };
 
   const restore = () => {
     visible.forEach(el => {
       if (!program.contains(el)) program.appendChild(el);
     });
+
+    stackBanners();
   };
 
   const bind = (el, show, hide, getText) => {
@@ -1562,6 +1576,7 @@ const title = makeGraphic("program-title-graphic", "40px");
     hide.onclick = () => {
       visible.delete(el);
       el.remove();
+      stackBanners();
     };
   };
 
@@ -1584,6 +1599,11 @@ const title = makeGraphic("program-title-graphic", "40px");
 
   new MutationObserver(restore)
     .observe(program, { childList: true });
+
+  const resizeObserver = new ResizeObserver(stackBanners);
+  [program, title, guest, next].forEach(el =>
+    resizeObserver.observe(el)
+  );
 },
   // STUDIO RECORDING SYSTEM
   setupRecording() {

@@ -10,7 +10,6 @@ const PocketBroadcast = {
   initialize() {
     this.setupNavigation();
     this.setupSwitcher();
-    this.setupGreenScreen();
     this.setupPictureInPicture();
     this.setupCamera();
     this.setupCamera02();

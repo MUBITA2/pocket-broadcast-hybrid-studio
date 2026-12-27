@@ -985,7 +985,55 @@ const PocketBroadcast = {
     const input = panel.querySelector("input");
         const [show, hide, previous, play, pause, next] =
       panel.querySelectorAll("button");
+const seekBar = document.createElement("div");
+seekBar.style.cssText =
+  "display:flex;flex-wrap:wrap;align-items:center;gap:8px;";
 
+const rewind = document.createElement("button");
+const forward = document.createElement("button");
+const seek = document.createElement("input");
+
+rewind.type = forward.type = "button";
+rewind.textContent = "−10s";
+forward.textContent = "+10s";
+
+seek.type = "range";
+seek.min = "0";
+seek.max = "100";
+seek.value = "0";
+seek.style.flex = "1";
+
+panel.appendChild(seekBar);
+seekBar.append(rewind, forward, seek);
+
+const getVideo = () => program.querySelector(":scope > video");
+
+const skip = seconds => {
+  const video = getVideo();
+  if (!video || !Number.isFinite(video.duration)) return;
+  video.currentTime = Math.max(
+    0, Math.min(video.duration, video.currentTime + seconds)
+  );
+};
+
+rewind.onclick = () => skip(-10);
+forward.onclick = () => skip(10);
+
+seek.oninput = () => {
+  const video = getVideo();
+  if (video && Number.isFinite(video.duration)) {
+    video.currentTime = video.duration * Number(seek.value) / 100;
+  }
+};
+
+setInterval(() => {
+  const video = getVideo();
+  const ready = video && !video.srcObject &&
+    Number.isFinite(video.duration) && video.duration > 0;
+
+  rewind.disabled = forward.disabled = seek.disabled = !ready;
+  if (ready) seek.value = 100 * video.currentTime / video.duration;
+}, 250);
     const line = document.createElement("div");
     line.id = "contact-broadcast-line";
 
@@ -1243,6 +1291,62 @@ setupProgramGraphics() {
     let recordingUrl = null;
     let animationFrame = null;
     let chunks = [];
+    const recordingBar = document.createElement("div");
+recordingBar.style.cssText =
+  "display:flex;flex-wrap:wrap;align-items:center;gap:8px;";
+
+const pauseRecording = document.createElement("button");
+pauseRecording.type = "button";
+pauseRecording.textContent = "Pause Recording";
+pauseRecording.disabled = true;
+
+const timer = document.createElement("span");
+timer.textContent = "00:00";
+
+program.insertAdjacentElement("afterend", recordingBar);
+recordingBar.append(startButton, pauseRecording, stopButton, timer);
+
+let elapsed = 0;
+let startedAt = 0;
+let timerId = null;
+
+const updateTimer = () => {
+  const ms = elapsed + (startedAt ? performance.now() - startedAt : 0);
+  const seconds = Math.floor(ms / 1000);
+  timer.textContent =
+    String(Math.floor(seconds / 60)).padStart(2, "0") + ":" +
+    String(seconds % 60).padStart(2, "0");
+};
+
+startButton.addEventListener("click", () => {
+  elapsed = 0;
+  startedAt = 0;
+  clearInterval(timerId);
+  updateTimer();
+});
+
+pauseRecording.addEventListener("click", () => {
+  if (recorder?.state === "recording") {
+    recorder.pause();
+    elapsed += performance.now() - startedAt;
+    startedAt = 0;
+    pauseRecording.textContent = "Resume Recording";
+    status.textContent = "Recording paused.";
+  } else if (recorder?.state === "paused") {
+    recorder.resume();
+    startedAt = performance.now();
+    pauseRecording.textContent = "Pause Recording";
+    status.textContent = "Recording resumed.";
+  }
+  updateTimer();
+});
+
+stopButton.addEventListener("click", () => {
+  if (recorder?.state === "paused") {
+    recorder.stop();
+    status.textContent = "Finishing recording...";
+  }
+});
         const logo = new Image();
     logo.src = "./Mubita-tv-logo.png";
 
@@ -1585,6 +1689,12 @@ if (contact && contactText) {
         };
 
         recorder.onstop = () => {
+          if (startedAt) elapsed += performance.now() - startedAt;
+       startedAt = 0;
+       clearInterval(timerId);
+       updateTimer();
+        pauseRecording.disabled = true;
+         pauseRecording.textContent = "Pause Recording";
           cancelAnimationFrame(animationFrame);
 
           const blob = new Blob(chunks, {
@@ -1614,6 +1724,10 @@ if (contact && contactText) {
         };
 
         recorder.start(1000);
+        startedAt = performance.now();
+        timerId = setInterval(updateTimer, 250);
+         pauseRecording.disabled = false;
+         pauseRecording.textContent = "Pause Recording";
 
         startButton.disabled = true;
         stopButton.disabled = false;

@@ -1563,7 +1563,7 @@ setupProgramGraphics() {
     const visible = new Set();
 
   const stackBanners = () => {
-    let bottom = 32;
+        let bottom = 20;
 
     for (const el of [title, guest, next]) {
       if (!visible.has(el)) continue;

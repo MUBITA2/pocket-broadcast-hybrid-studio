@@ -1539,9 +1539,27 @@ setupProgramGraphics() {
     return el;
   };
 
-  const title = makeGraphic("program-title-graphic", "32px");
+    const title = makeGraphic("program-title-graphic", "32px");
   const guest = makeGraphic("guest-name-graphic", "64px");
   const next = makeGraphic("coming-next-graphic", "96px");
+
+  Object.assign(title.style, {
+    background: "#d9f5ef",
+    color: "#102a43",
+    borderLeft: "none",
+    font: "bold clamp(11px, 3cqw, 20px) Arial",
+    lineHeight: "1.15",
+    padding: "4px 10px",
+    textAlign: "center"
+  });
+
+  Object.assign(guest.style, {
+    background: "#0069b4",
+    borderLeft: "none",
+    font: "normal clamp(9px, 2.4cqw, 15px) Arial",
+    lineHeight: "1.1",
+    padding: "2px 10px"
+  });
     const visible = new Set();
 
   const stackBanners = () => {

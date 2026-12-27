@@ -1092,20 +1092,21 @@ const PocketBroadcast = {
     const banner = document.createElement("div");
     banner.id = "talk-show-banner";
 
-    Object.assign(banner.style, {
+        Object.assign(banner.style, {
       position: "absolute",
-      bottom: "40px",
-      left: "12px",
-      right: "auto",
-      width: "fit-content",
-      maxWidth: "65%",
-      padding: "4px 8px",
-      borderRadius: "5px",
+      bottom: "20px",
+      left: "0",
+      right: "0",
+      width: "auto",
+      maxWidth: "100%",
+      boxSizing: "border-box",
+      padding: "2px 8px",
+      borderRadius: "0",
       background: "#142b50",
       color: "white",
-      borderLeft: "4px solid #38bdf8",
-      fontSize: "12px",
-      lineHeight: "1.15",
+      borderLeft: "none",
+      fontSize: "clamp(10px, 2.4cqw, 15px)",
+      lineHeight: "1.1",
       overflowWrap: "anywhere",
       zIndex: "6",
       pointerEvents: "none"

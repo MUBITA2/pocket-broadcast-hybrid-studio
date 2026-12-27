@@ -23,9 +23,12 @@ const PocketBroadcast = {
     this.setupNewsCountdown();
     this.setupTalkShow();
     this.setupContactAndPlayback();
-    this.setupProgramGraphics();
-    console.log("Studio controls are ready.");
+     this.setupProgramGraphics();
+    this.setupGreenScreen();
+        console.log("Studio controls are ready.");
   },
+
+  // NAVIGATION SYSTEM
 
   // NAVIGATION SYSTEM
   setupNavigation() {
@@ -1695,8 +1698,11 @@ stopButton.addEventListener("click", () => {
         const presenterInput = document.getElementById("news-presenter");
         const tickerInput = document.getElementById("news-ticker");
 
-        const drawFrame = () => {
-          ctx.drawImage(programVideo, 0, 0, canvas.width, canvas.height);
+        const drawFrame = () => {if (this.drawGreenScreenFrame) {
+  this.drawGreenScreenFrame(ctx, programVideo, canvas.width, canvas.height);
+} else {
+  ctx.drawImage(programVideo, 0, 0, canvas.width, canvas.height);
+        }
                     const countdown = program.querySelector(
             "#news-countdown-canvas"
           );
@@ -2075,8 +2081,179 @@ if (contact && contactText) {
       }
     });
   },
+  // GREEN SCREEN FRAME COMPOSITOR
+  drawGreenScreenFrame(ctx, video, width, height) {
+    ctx.drawImage(video, 0, 0, width, height);
 
+    if (!this.chromaEnabled || !this.chromaBackground) return;
 
+    const bg = this.chromaBackground;
+    if (bg.tagName === "VIDEO" && bg.readyState < 2) return;
+    if (bg.tagName === "IMG" && !bg.complete) return;
+
+    const color = document.getElementById("chroma-color")?.value
+      || "#00ff00";
+
+    const sensitivity = Number(
+      document.getElementById("chroma-sensitivity")?.value ?? 100
+    );
+
+    const smoothing = Number(
+      document.getElementById("chroma-smoothing")?.value ?? 20
+    );
+
+    const r = parseInt(color.slice(1, 3), 16);
+    const g = parseInt(color.slice(3, 5), 16);
+    const b = parseInt(color.slice(5, 7), 16);
+
+    const frame = ctx.getImageData(0, 0, width, height);
+    const pixels = frame.data;
+
+    for (let i = 0; i < pixels.length; i += 4) {
+      const distance = Math.hypot(
+        pixels[i] - r,
+        pixels[i + 1] - g,
+        pixels[i + 2] - b
+      );
+
+      if (distance <= sensitivity) {
+        pixels[i + 3] = 0;
+      } else if (distance < sensitivity + smoothing) {
+        pixels[i + 3] = Math.round(
+          255 * (distance - sensitivity) / smoothing
+        );
+      }
+    }
+
+    if (!this.chromaBuffer) {
+      this.chromaBuffer = document.createElement("canvas");
+    }
+
+    const buffer = this.chromaBuffer;
+    if (buffer.width !== width || buffer.height !== height) {
+      buffer.width = width;
+      buffer.height = height;
+    }
+
+    const bufferCtx = buffer.getContext("2d");
+    if (!bufferCtx) return;
+
+    bufferCtx.putImageData(frame, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(bg, 0, 0, width, height);
+    ctx.drawImage(buffer, 0, 0);
+  },
+  // GREEN SCREEN CONTROLS
+  setupGreenScreen() {
+    const program = document.querySelector(".program-screen");
+    const file = document.getElementById("chroma-background");
+    const enable = document.getElementById("enable-chroma");
+    const disable = document.getElementById("disable-chroma");
+    const message = document.getElementById("chroma-message");
+
+    if (!program || !file || !enable || !disable || !message) return;
+
+    let background = null;
+    let backgroundUrl = null;
+    let animation = null;
+
+    const overlay = document.createElement("canvas");
+    const ctx = overlay.getContext("2d");
+    if (!ctx) return;
+
+    Object.assign(overlay.style, {
+      position: "absolute",
+      inset: "0",
+      width: "100%",
+      height: "100%",
+      objectFit: "contain",
+      background: "black",
+      pointerEvents: "none",
+      zIndex: "1"
+    });
+
+    this.chromaEnabled = false;
+
+    const stop = () => {
+      this.chromaEnabled = false;
+      cancelAnimationFrame(animation);
+      overlay.remove();
+    };
+
+    const draw = () => {
+      if (!this.chromaEnabled) return;
+
+      const video = program.querySelector(":scope > video");
+
+      if (video && video.readyState >= 2 &&
+          video.videoWidth && video.videoHeight) {
+        if (overlay.width !== video.videoWidth ||
+            overlay.height !== video.videoHeight) {
+          overlay.width = video.videoWidth;
+          overlay.height = video.videoHeight;
+        }
+
+        program.style.position = "relative";
+        if (!program.contains(overlay)) program.appendChild(overlay);
+
+        this.drawGreenScreenFrame(
+          ctx, video, overlay.width, overlay.height
+        );
+      } else {
+        overlay.remove();
+      }
+
+      animation = requestAnimationFrame(draw);
+    };
+
+    enable.addEventListener("click", async () => {
+      const selected = file.files[0];
+      if (!selected) {
+        message.textContent = "Choose a background image or video first.";
+        return;
+      }
+
+      stop();
+
+      if (background?.tagName === "VIDEO") background.pause();
+      if (backgroundUrl) URL.revokeObjectURL(backgroundUrl);
+
+      backgroundUrl = URL.createObjectURL(selected);
+      const bg = document.createElement(
+        selected.type.startsWith("video/") ? "video" : "img"
+      );
+
+      try {
+        if (bg.tagName === "VIDEO") {
+          bg.muted = true;
+          bg.loop = true;
+          bg.playsInline = true;
+        }
+
+        bg.src = backgroundUrl;
+
+        if (bg.tagName === "VIDEO") {
+          await bg.play();
+        } else {
+          await bg.decode();
+        }
+
+        background = bg;
+        this.chromaBackground = bg;
+        this.chromaEnabled = true;
+        message.textContent = "Green screen enabled.";
+        draw();
+      } catch (error) {
+        message.textContent = "Background error: " + error.message;
+      }
+    });
+
+    disable.addEventListener("click", () => {
+      stop();
+      if (background?.tagName === "VIDEO") background.pause();
+      message.textContent = "Green screen disabled.";
+    });
+  },
   // TELEVISION CHANNEL MANAGER
   setupChannelManager() {
     const nameInput = document.getElementById("channel-name");

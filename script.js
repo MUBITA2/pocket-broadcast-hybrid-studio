@@ -995,26 +995,17 @@ const PocketBroadcast = {
       justifyContent: "center"
     });
 
-    const tickerTrack = document.createElement("div");
-
-    Object.assign(tickerTrack.style, {
-      flex: "1 1 auto",
-      minWidth: "0",
-      height: "100%",
-      overflow: "hidden",
-      position: "relative"
-    });
-
-    const tickerText = document.createElement("span");
-
     Object.assign(tickerText.style, {
-      display: "inline-block",
-      whiteSpace: "nowrap",
-      fontSize: "11px",
-      fontWeight: "bold",
-      paddingLeft: "100%",
-      animation: "pocketNewsTicker 20s linear infinite"
-    });
+  display: "inline-block",
+  whiteSpace: "nowrap",
+  fontSize: "11px",
+  fontWeight: "bold",
+  position: "absolute",
+  left: "100%",
+  top: "50%",
+  transform: "translateY(-50%)",
+  animation: "pocketNewsTicker 18s linear infinite"
+});
 
     tickerTrack.appendChild(tickerText);
     tickerBar.append(tickerLabel, tickerTrack);
@@ -1023,10 +1014,14 @@ const PocketBroadcast = {
     const animationStyle = document.createElement("style");
     animationStyle.textContent = `
       @keyframes pocketNewsTicker {
-        from { transform: translateX(0); }
-        to { transform: translateX(-100%); }
-      }
-    `;
+  from {
+    left: 100%;
+  }
+  to {
+    left: -100%;
+  }
+}
+`;
     document.head.appendChild(animationStyle);
 
     const updateGraphics = () => {

@@ -994,7 +994,17 @@ const PocketBroadcast = {
       alignItems: "center",
       justifyContent: "center"
     });
+const tickerTrack = document.createElement("div");
 
+Object.assign(tickerTrack.style, {
+  position: "relative",
+  flex: "1",
+  height: "100%",
+  overflow: "hidden"
+});
+
+const tickerText = document.createElement("span");
+tickerText.textContent = "Welcome to Mubita TV News.";
     Object.assign(tickerText.style, {
   display: "inline-block",
   whiteSpace: "nowrap",

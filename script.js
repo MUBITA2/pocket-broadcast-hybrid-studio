@@ -232,6 +232,28 @@ const PocketBroadcast = {
     ];
 
     const monitors = new Map();
+    // MUBITA TV TALLY CONTROL
+
+function getMediaKey(source) {
+  if (!source) return null;
+
+  if (source.tagName === "IMG") {
+    return source.currentSrc || source.src || null;
+  }
+
+  return source.srcObject ||
+    source.currentSrc ||
+    source.src ||
+    null;
+}
+
+function setTally(id, status) {
+  const indicator = document.getElementById(id);
+  if (!indicator) return;
+
+  indicator.textContent = status.toUpperCase();
+  indicator.className = "tally-indicator tally-" + status;
+}
 
     function updateMonitor(tile, source) {
       if (!tile) return;
@@ -312,50 +334,105 @@ const PocketBroadcast = {
     }
 
     function refreshMultiview() {
-      sources.forEach(item => {
-        const tile = document.getElementById(item.id);
-        let source = null;
+  sources.forEach(item => {
+    const tile = document.getElementById(item.id);
+    let source = null;
 
-        if (item.screen) {
-          const screen = document.querySelector(
-            "." + item.screen
-          );
+    if (item.screen) {
+      const screen = document.querySelector(
+        "." + item.screen
+      );
 
-          if (screen) {
-            source = screen.querySelector("video, img");
-          }
-        } else {
-          source = document.getElementById(item.source);
-        }
-
-        if (
-          source &&
-          source.tagName === "VIDEO" &&
-          !source.srcObject &&
-          !source.currentSrc &&
-          !source.src
-        ) {
-          source = null;
-        }
-
-        if (
-          source &&
-          source.tagName === "IMG" &&
-          !source.src
-        ) {
-          source = null;
-        }
-
-        updateMonitor(tile, source);
-      });
+      if (screen) {
+        source = screen.querySelector("video, img");
+      }
+    } else {
+      source = document.getElementById(item.source);
     }
 
-    refreshMultiview();
+    if (
+      source &&
+      source.tagName === "VIDEO" &&
+      !source.srcObject &&
+      !source.currentSrc &&
+      !source.src
+    ) {
+      source = null;
+    }
 
-    setInterval(refreshMultiview, 1000);
+    if (
+      source &&
+      source.tagName === "IMG" &&
+      !source.src
+    ) {
+      source = null;
+    }
 
-    console.log("MUBITA TV Multiview monitoring initialized.");
-  },
+    updateMonitor(tile, source);
+  });
+
+  // CHECK PREVIEW AND PROGRAM SOURCES
+
+  const previewScreen = document.querySelector(".preview-screen");
+  const programScreen = document.querySelector(".program-screen");
+
+  const previewSource = previewScreen
+    ? previewScreen.querySelector("video, img")
+    : null;
+
+  const programSource = programScreen
+    ? programScreen.querySelector("video, img")
+    : null;
+
+  const previewKey = getMediaKey(previewSource);
+  const programKey = getMediaKey(programSource);
+
+  // PREVIEW AND PROGRAM TALLY
+
+  setTally(
+    "tally-preview",
+    previewKey ? "preview" : "standby"
+  );
+
+  setTally(
+    "tally-program",
+    programKey ? "program" : "standby"
+  );
+
+  // INDIVIDUAL CAMERA TALLY
+
+  const cameras = [
+    ["camera-preview", "tally-camera-1"],
+    ["camera-2-preview", "tally-camera-2"],
+    ["camera-3-preview", "tally-camera-3"],
+    ["camera-4-preview", "tally-camera-4"]
+  ];
+
+  cameras.forEach(([sourceId, tallyId]) => {
+    const camera = document.getElementById(sourceId);
+    const cameraKey = getMediaKey(camera);
+
+    let status = "standby";
+
+    if (cameraKey && cameraKey === programKey) {
+      status = "program";
+    } else if (cameraKey && cameraKey === previewKey) {
+      status = "preview";
+    }
+
+    setTally(tallyId, status);
+  });
+            } // End refreshMultiview()
+
+  refreshMultiview();
+
+  setInterval(refreshMultiview, 1000);
+
+  console.log("MUBITA TV Multiview monitoring initialized.");
+
+}, // End setupMultiview()
+
+// MICROPHONE CHANNEL 01
   // MICROPHONE CHANNEL 01
   setupMicrophone() {
     const start = document.getElementById("start-microphone");

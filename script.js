@@ -202,6 +202,160 @@ const PocketBroadcast = {
       });
     }
   },
+    // MUBITA TV MULTIVIEW MONITOR
+  setupMultiview() {
+    const sources = [
+      {
+        id: "multiview-camera-1",
+        source: "camera-preview"
+      },
+      {
+        id: "multiview-camera-2",
+        source: "camera-2-preview"
+      },
+      {
+        id: "multiview-camera-3",
+        source: "camera-3-preview"
+      },
+      {
+        id: "multiview-camera-4",
+        source: "camera-4-preview"
+      },
+      {
+        id: "multiview-preview",
+        screen: "preview-screen"
+      },
+      {
+        id: "multiview-program",
+        screen: "program-screen"
+      }
+    ];
+
+    const monitors = new Map();
+
+    function updateMonitor(tile, source) {
+      if (!tile) return;
+
+      if (!source) {
+        if (monitors.get(tile) !== null) {
+          tile.replaceChildren();
+          const label = document.createElement("span");
+          label.textContent = "NO SIGNAL";
+          tile.appendChild(label);
+          monitors.set(tile, null);
+        }
+        return;
+      }
+
+      const isImage = source.tagName === "IMG";
+      const mediaKey = isImage
+        ? source.currentSrc || source.src
+        : source.srcObject || source.currentSrc || source.src;
+
+      if (!mediaKey) {
+        updateMonitor(tile, null);
+        return;
+      }
+
+      const previous = monitors.get(tile);
+
+      if (
+        previous &&
+        previous.element === source &&
+        previous.key === mediaKey
+      ) {
+        return;
+      }
+
+      let monitor;
+
+      if (isImage) {
+        monitor = document.createElement("img");
+        monitor.src = mediaKey;
+        monitor.alt = "Multiview source";
+      } else {
+        monitor = document.createElement("video");
+
+        monitor.autoplay = true;
+        monitor.muted = true;
+        monitor.playsInline = true;
+        monitor.loop = true;
+
+        if (source.srcObject) {
+          monitor.srcObject = source.srcObject;
+        } else {
+          monitor.src = mediaKey;
+        }
+
+        monitor.addEventListener("loadedmetadata", () => {
+          if (
+            Number.isFinite(source.currentTime) &&
+            source.currentTime > 0
+          ) {
+            try {
+              monitor.currentTime = source.currentTime;
+            } catch (error) {}
+          }
+
+          monitor.play().catch(() => {});
+        }, { once: true });
+
+        monitor.play().catch(() => {});
+      }
+
+      tile.replaceChildren(monitor);
+
+      monitors.set(tile, {
+        element: source,
+        key: mediaKey
+      });
+    }
+
+    function refreshMultiview() {
+      sources.forEach(item => {
+        const tile = document.getElementById(item.id);
+        let source = null;
+
+        if (item.screen) {
+          const screen = document.querySelector(
+            "." + item.screen
+          );
+
+          if (screen) {
+            source = screen.querySelector("video, img");
+          }
+        } else {
+          source = document.getElementById(item.source);
+        }
+
+        if (
+          source &&
+          source.tagName === "VIDEO" &&
+          !source.srcObject &&
+          !source.currentSrc &&
+          !source.src
+        ) {
+          source = null;
+        }
+
+        if (
+          source &&
+          source.tagName === "IMG" &&
+          !source.src
+        ) {
+          source = null;
+        }
+
+        updateMonitor(tile, source);
+      });
+    }
+
+    refreshMultiview();
+
+    setInterval(refreshMultiview, 1000);
+
+    console.log("MUBITA TV Multiview monitoring initialized.");
+  },
   // MICROPHONE CHANNEL 01
   setupMicrophone() {
     const start = document.getElementById("start-microphone");

@@ -1014,7 +1014,7 @@ tickerText.textContent = "Welcome to Mubita TV News.";
   left: "100%",
   top: "50%",
   transform: "translateY(-50%)",
-  animation: "pocketNewsTicker 18s linear infinite"
+  animation: "pocketNewsTicker 16s linear infinite"
 });
 
     tickerTrack.appendChild(tickerText);
@@ -1022,16 +1022,19 @@ tickerText.textContent = "Welcome to Mubita TV News.";
     graphics.append(headlineBar, tickerBar);
 
     const animationStyle = document.createElement("style");
-    animationStyle.textContent = `
-      @keyframes pocketNewsTicker {
-  from {
-    left: 100%;
+animationStyle.textContent = `
+  @keyframes pocketNewsTicker {
+    from {
+      left: 100%;
+      transform: translateX(0);
+    }
+    to {
+      left: 0;
+      transform: translateX(-100%);
+    }
   }
-  to {
-    left: -100%;
-  }
-}
 `;
+document.head.appendChild(animationStyle);
     document.head.appendChild(animationStyle);
 
     const updateGraphics = () => {

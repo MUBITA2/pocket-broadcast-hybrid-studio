@@ -724,3 +724,45 @@ footer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* MUBITA TV BROADCAST TALLY INDICATORS */
+
+.multiview-tile h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tally-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tally-indicator::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tally-preview {
+  color: #22c55e;
+  background: #123322;
+}
+
+.tally-program {
+  color: #ef4444;
+  background: #3b151b;
+}
+
+.tally-standby {
+  color: #94a3b8;
+  background: #1e293b;
+}

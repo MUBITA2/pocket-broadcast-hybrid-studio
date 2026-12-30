@@ -477,6 +477,11 @@ if (levelValue) levelValue.textContent = "0%";
       meterFrame = null;
        peakLevel = 0;
       peakHold = 0;
+     if (clippingStatus) {
+      clippingStatus.textContent = "SIGNAL NORMAL";
+      clippingStatus.classList.remove("clipping-warning");
+    }
+     
 
       if (levelBar) levelBar.style.width = "0%";
       if (levelValue) levelValue.textContent = "0%";

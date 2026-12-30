@@ -442,6 +442,7 @@ function setTally(id, status) {
     const levelValue = document.getElementById("microphone-level-value");
     const peakMarker = document.getElementById("microphone-peak-marker");
     const clippingStatus = document.getElementById("microphone-clipping-status");
+    const peakValue = document.getElementById("microphone-peak-value");
   if (!start || !mute || !volume || !status) return;
 
 if (levelBar) levelBar.style.width = "0%";
@@ -477,6 +478,7 @@ if (levelValue) levelValue.textContent = "0%";
       meterFrame = null;
        peakLevel = 0;
       peakHold = 0;
+      if (peakValue) peakValue.textContent = "PEAK: 0%";
      if (clippingStatus) {
       clippingStatus.textContent = "SIGNAL NORMAL";
       clippingStatus.classList.remove("clipping-warning");
@@ -524,6 +526,7 @@ if (level >= peakLevel) {
 if (levelBar) levelBar.style.width = level + "%";
 if (levelValue) levelValue.textContent = level + "%";
 if (peakMarker) peakMarker.style.left = Math.min(97, peakLevel) + "%";
+if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
       meterFrame = requestAnimationFrame(updateMeter);
      };
         start.addEventListener("click", async () => {

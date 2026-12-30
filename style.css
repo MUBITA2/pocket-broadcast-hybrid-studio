@@ -766,3 +766,50 @@ footer {
   color: #94a3b8;
   background: #1e293b;
 }
+/* MUBITA TV MICROPHONE LEVEL METER */
+
+.audio-level-panel {
+  margin-top: 18px;
+  padding: 14px;
+  background: #080d18;
+  border: 1px solid #26364d;
+  border-radius: 10px;
+}
+
+.audio-level-panel label {
+  display: block;
+  margin-bottom: 10px;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.audio-level-track {
+  width: 100%;
+  height: 16px;
+  overflow: hidden;
+  background: #1e293b;
+  border-radius: 5px;
+}
+
+#microphone-level-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #22c55e 0%,
+    #22c55e 65%,
+    #eab308 80%,
+    #ef4444 100%
+  );
+  transition: width 0.08s linear;
+}
+
+#microphone-level-value {
+  display: block;
+  margin-top: 8px;
+  color: #38bdf8;
+  font-size: 12px;
+  font-weight: 700;
+}

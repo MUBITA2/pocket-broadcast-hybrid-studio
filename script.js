@@ -433,7 +433,6 @@ function setTally(id, status) {
 }, // End setupMultiview()
 
 // MICROPHONE CHANNEL 01
-  // MICROPHONE CHANNEL 01
   setupMicrophone() {
     const start = document.getElementById("start-microphone");
     const mute = document.getElementById("audio-mute-1");
@@ -441,7 +440,7 @@ function setTally(id, status) {
     const status = document.getElementById("microphone-status");
     const levelBar = document.getElementById("microphone-level-bar");
     const levelValue = document.getElementById("microphone-level-value");
-
+    const peakMarker = document.getElementById("microphone-peak-marker");
   if (!start || !mute || !volume || !status) return;
 
 if (levelBar) levelBar.style.width = "0%";
@@ -454,6 +453,8 @@ if (levelValue) levelValue.textContent = "0%";
     let analyser = null;
     let meterFrame = null;
     let meterData = null;
+    let peakLevel = 0;
+    let peakHold = 0;
     this.microphoneOutput = null;
 
     const sync = () => {
@@ -473,9 +474,12 @@ if (levelValue) levelValue.textContent = "0%";
       }
 
       meterFrame = null;
+       peakLevel = 0;
+      peakHold = 0;
 
       if (levelBar) levelBar.style.width = "0%";
       if (levelValue) levelValue.textContent = "0%";
+      if (peakMarker) peakMarker.style.left = "0%";
     };
 
     const updateMeter = () => {
@@ -493,9 +497,18 @@ if (levelValue) levelValue.textContent = "0%";
       const rms = Math.sqrt(sum / meterData.length);
       const level = Math.min(100, Math.round(rms * 300));
 
-      if (levelBar) levelBar.style.width = level + "%";
-      if (levelValue) levelValue.textContent = level + "%";
- 
+if (level >= peakLevel) {
+  peakLevel = level;
+  peakHold = 15;
+} else if (peakHold > 0) {
+  peakHold--;
+} else {
+  peakLevel = Math.max(level, peakLevel - 1);
+}
+
+if (levelBar) levelBar.style.width = level + "%";
+if (levelValue) levelValue.textContent = level + "%";
+if (peakMarker) peakMarker.style.left = Math.min(97, peakLevel) + "%";
       meterFrame = requestAnimationFrame(updateMeter);
      };
         start.addEventListener("click", async () => {

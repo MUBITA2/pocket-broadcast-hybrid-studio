@@ -439,14 +439,21 @@ function setTally(id, status) {
     const mute = document.getElementById("audio-mute-1");
     const volume = document.getElementById("audio-volume-1");
     const status = document.getElementById("microphone-status");
+    const levelBar = document.getElementById("microphone-level-bar");
+    const levelValue = document.getElementById("microphone-level-value");
 
-    if (!start || !mute || !volume || !status) return;
+  if (!start || !mute || !volume || !status) return;
+
+if (levelBar) levelBar.style.width = "0%";
+if (levelValue) levelValue.textContent = "0%";
 
     let stream = null;
     let context = null;
     let gain = null;
     let muted = true;
-
+    let analyser = null;
+    let meterFrame = null;
+    let meterData = null;
     this.microphoneOutput = null;
 
     const sync = () => {
@@ -460,15 +467,49 @@ function setTally(id, status) {
           : "Microphone connected — unmuted";
       }
     };
+    const resetMeter = () => {
+      if (meterFrame !== null) {
+        cancelAnimationFrame(meterFrame);
+      }
 
-    start.addEventListener("click", async () => {
-      start.disabled = true;
+      meterFrame = null;
 
-      try {
-        if (stream) {
-          stream.getTracks().forEach(track => track.stop());
-          stream = null;
-          if (context) await context.close();
+      if (levelBar) levelBar.style.width = "0%";
+      if (levelValue) levelValue.textContent = "0%";
+    };
+
+    const updateMeter = () => {
+      if (!analyser || !meterData) return;
+
+      analyser.getByteTimeDomainData(meterData);
+
+      let sum = 0;
+
+      for (let i = 0; i < meterData.length; i++) {
+        const sample = (meterData[i] - 128) / 128;
+        sum += sample * sample;
+      }
+
+      const rms = Math.sqrt(sum / meterData.length);
+      const level = Math.min(100, Math.round(rms * 300));
+
+      if (levelBar) levelBar.style.width = level + "%";
+      if (levelValue) levelValue.textContent = level + "%";
+ 
+      meterFrame = requestAnimationFrame(updateMeter);
+     };
+        start.addEventListener("click", async () => {
+        start.disabled = true;
+
+          try {
+          if (stream) {
+          resetMeter();
+          analyser = null;
+          meterData = null;
+
+         stream.getTracks().forEach(track => track.stop());
+         stream = null;
+         if (context) await context.close();
           context = null;
           gain = null;
           this.microphoneOutput = null;
@@ -488,6 +529,10 @@ function setTally(id, status) {
         await context.resume();
 
         const source = context.createMediaStreamSource(stream);
+        analyser = context.createAnalyser();
+        analyser.fftSize = 256;
+        meterData = new Uint8Array(analyser.fftSize);
+        source.connect(analyser);
         gain = context.createGain();
         const output = context.createMediaStreamDestination();
 
@@ -497,11 +542,16 @@ function setTally(id, status) {
         gain.connect(output);
 
         this.microphoneOutput = output.stream;
-        start.textContent = "Disconnect Microphone";
-        sync();
-      } catch (error) {
-        stream?.getTracks().forEach(track => track.stop());
-        stream = null;
+       start.textContent = "Disconnect Microphone";
+       sync();
+       updateMeter();
+       } catch (error) {
+       resetMeter();
+       analyser = null;
+       meterData = null;
+
+       stream?.getTracks().forEach(track => track.stop());
+       stream = null;
         if (context && context.state !== "closed") {
           await context.close();
         }
@@ -517,7 +567,7 @@ function setTally(id, status) {
       }
     });
 
-    mute.addEventListener("click", () => {
+      mute.addEventListener("click", () => {
       if (!stream) return;
       muted = !muted;
       sync();

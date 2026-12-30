@@ -441,6 +441,7 @@ function setTally(id, status) {
     const levelBar = document.getElementById("microphone-level-bar");
     const levelValue = document.getElementById("microphone-level-value");
     const peakMarker = document.getElementById("microphone-peak-marker");
+    const clippingStatus = document.getElementById("microphone-clipping-status");
   if (!start || !mute || !volume || !status) return;
 
 if (levelBar) levelBar.style.width = "0%";
@@ -488,14 +489,23 @@ if (levelValue) levelValue.textContent = "0%";
       analyser.getByteTimeDomainData(meterData);
 
       let sum = 0;
+     let samplePeak = 0;
 
       for (let i = 0; i < meterData.length; i++) {
-        const sample = (meterData[i] - 128) / 128;
-        sum += sample * sample;
+      const sample = (meterData[i] - 128) / 128;
+      sum += sample * sample;
+      samplePeak = Math.max(samplePeak, Math.abs(sample));
       }
 
       const rms = Math.sqrt(sum / meterData.length);
       const level = Math.min(100, Math.round(rms * 300));
+      if (clippingStatus && samplePeak >= 0.98) {
+      clippingStatus.textContent = "INPUT OVERLOAD";
+      clippingStatus.classList.add("clipping-warning");
+} else if (clippingStatus) {
+  clippingStatus.textContent = "SIGNAL NORMAL";
+  clippingStatus.classList.remove("clipping-warning");
+      }
 
 if (level >= peakLevel) {
   peakLevel = level;

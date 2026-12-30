@@ -813,3 +813,17 @@ footer {
   font-size: 12px;
   font-weight: 700;
 }
+/* MUBITA TV MICROPHONE CLIPPING WARNING */
+
+#microphone-clipping-status {
+  display: block;
+  margin-top: 6px;
+  color: #22c55e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+#microphone-clipping-status.clipping-warning {
+  color: #ef4444;
+}

@@ -2833,7 +2833,108 @@ if (contact && contactText) {
 
     const program = document.querySelector(".program-screen");
     const preview = document.querySelector(".preview-screen");
+    // MASTER OUTPUT METER
+const masterBar = document.getElementById("master-level-bar");
+const masterValue = document.getElementById("master-level-value");
+const masterPeak = document.getElementById("master-peak-value");
+const masterStatus = document.getElementById("master-clipping-status");
 
+let masterPeakLevel = 0;
+let masterMeterFrame = null;
+let masterAudioContext = null;
+let masterAnalyser = null;
+let masterSource = null;
+let masterStream = null;
+let masterConnectedVideo = null;
+// CONNECT MASTER OUTPUT METER
+const connectMasterMeter = (video) => {
+  if (!video || masterConnectedVideo === video) return;
+
+  if (!video.captureStream) {
+    if (masterStatus) {
+      masterStatus.textContent = "METER NOT SUPPORTED";
+    }
+    return;
+  }
+
+  try {
+    if (masterMeterFrame !== null) {
+      cancelAnimationFrame(masterMeterFrame);
+      masterMeterFrame = null;
+    }
+
+    if (masterSource) masterSource.disconnect();
+    if (masterAudioContext) masterAudioContext.close();
+
+    masterStream = video.captureStream();
+
+    const audioTracks = masterStream.getAudioTracks();
+
+    if (!audioTracks.length) {
+      if (masterStatus) {
+        masterStatus.textContent = "NO AUDIO SIGNAL";
+      }
+      masterConnectedVideo = video;
+      return;
+    }
+
+    masterAudioContext = new AudioContext();
+    masterAudioContext.resume().catch(error => {
+  console.error("Master audio context:", error);
+});
+    masterAnalyser = masterAudioContext.createAnalyser();
+    masterAnalyser.fftSize = 256;
+
+    masterSource =
+      masterAudioContext.createMediaStreamSource(masterStream);
+
+    masterSource.connect(masterAnalyser);
+    // MASTER LEVEL UPDATE
+const meterData = new Uint8Array(masterAnalyser.fftSize);
+
+const updateMasterMeter = () => {
+  if (!masterAnalyser) return;
+
+  masterAnalyser.getByteTimeDomainData(meterData);
+
+  let sum = 0;
+
+  for (let i = 0; i < meterData.length; i++) {
+    const sample = (meterData[i] - 128) / 128;
+    sum += sample * sample;
+  }
+
+  const rms = Math.sqrt(sum / meterData.length);
+  const level = Math.min(100, Math.round(rms * 180));
+
+  if (masterBar) masterBar.style.width = level + "%";
+  if (masterValue) masterValue.textContent = level + "%";
+
+  masterPeakLevel = Math.max(masterPeakLevel, level);
+
+  if (masterPeak) {
+    masterPeak.textContent = "PEAK: " + masterPeakLevel + "%";
+  }
+
+  if (masterStatus) {
+    masterStatus.textContent =
+      level >= 90 ? "CLIPPING WARNING" : "SIGNAL NORMAL";
+  }
+
+  masterMeterFrame = requestAnimationFrame(updateMasterMeter);
+};
+
+updateMasterMeter();
+    masterConnectedVideo = video;
+
+  } catch (error) {
+    console.error("Master meter connection:", error);
+
+    if (masterStatus) {
+      masterStatus.textContent = "METER CONNECTION ERROR";
+    }
+  }
+};
     const syncAudio = () => {
       channels.forEach(channel => {
         const { video, volume, mute, muted } = channel;
@@ -2844,6 +2945,9 @@ if (contact && contactText) {
         if (previewVideo) previewVideo.muted = true;
 
         const output = program?.querySelector("video");
+        if (output) {
+  connectMasterMeter(output);
+        }
         if (output && video.getAttribute("src") &&
             output.src === video.src) {
          output.volume = Number(volume.value) / 100;

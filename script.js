@@ -444,7 +444,7 @@ function setTally(id, status) {
     const clippingStatus = document.getElementById("microphone-clipping-status");
     const peakValue = document.getElementById("microphone-peak-value");
     const resetPeak = document.getElementById("reset-microphone-peak");
-    const resetPeak = document.getElementById("reset-microphone-peak");
+    
   if (!start || !mute || !volume || !status) return;
 
 if (levelBar) levelBar.style.width = "0%";

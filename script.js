@@ -2837,6 +2837,7 @@ if (contact && contactText) {
 const masterBar = document.getElementById("master-level-bar");
 const masterValue = document.getElementById("master-level-value");
 const masterPeak = document.getElementById("master-peak-value");
+const masterPeakMarker = document.getElementById("master-peak-marker");    
 const masterStatus = document.getElementById("master-clipping-status");
 
 let masterPeakLevel = 0;
@@ -2911,7 +2912,9 @@ const updateMasterMeter = () => {
   if (masterValue) masterValue.textContent = level + "%";
 
   masterPeakLevel = Math.max(masterPeakLevel, level);
-
+ if (masterPeakMarker) {
+  masterPeakMarker.style.left = masterPeakLevel + "%";
+}
   if (masterPeak) {
     masterPeak.textContent = "PEAK: " + masterPeakLevel + "%";
   }

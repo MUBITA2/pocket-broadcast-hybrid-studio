@@ -7,7 +7,7 @@
 const PocketBroadcast = {
   version: "1.0",
 
-  initialize() {
+   {
     this.setupNavigation();
     this.setupSwitcher();
     this.setupMultiview();

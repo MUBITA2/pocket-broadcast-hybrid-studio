@@ -801,7 +801,33 @@ footer {
   background: #1e293b;
   border-radius: 5px;
 }
+/* MUBITA TV MASTER OUTPUT METER */
+#master-level-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #22c55e,
+    #eab308,
+    #ef4444
+  );
+  border-radius: 5px;
+  transition: width 0.08s linear;
+}
 
+#master-peak-marker {
+  position: absolute;
+  top: 0;
+  left: 0%;
+  width: 3px;
+  height: 100%;
+  background: #ffffff;
+  box-shadow: 0 0 5px #ffffff;
+  pointer-events: none;
+}
 
   #microphone-peak-marker {
   position: absolute;

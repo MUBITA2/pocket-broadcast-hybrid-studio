@@ -417,6 +417,21 @@
   <span id="microphone-clipping-status">SIGNAL NORMAL</span>
   <span id="microphone-peak-value">PEAK: 0%</span>
 </div>
+          
+<!-- MUBITA TV MASTER OUTPUT METER -->
+<div class="audio-level-panel">
+  <label>MASTER OUTPUT LEVEL</label>
+
+  <div class="audio-level-track">
+    <div id="master-level-bar"></div>
+    <div id="master-peak-marker"></div>
+  </div>
+
+  <span id="master-level-value">0%</span>
+  <span id="master-clipping-status">SIGNAL NORMAL</span>
+  <span id="master-peak-value">PEAK: 0%</span>
+</div>
+
   <label for="audio-volume-2">Camera 02 — Video</label>
   <input id="audio-volume-2" type="range"
          min="0" max="100" value="100">
@@ -427,6 +442,8 @@
          min="0" max="100" value="100">
   <button id="audio-mute-3" type="button">Mute</button>
         </div>
+        
+
       </section>
             <section id="graphics" class="equipment-section">
   <div class="section-heading">

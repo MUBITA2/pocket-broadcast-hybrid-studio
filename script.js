@@ -608,8 +608,8 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
 
     volume.addEventListener("input", sync);
     if (resetPeak) {
-  resetPeak.addEventListener("click", () => {
-    console.log("RESET PEAK CLICKED");
+    resetPeak.addEventListener("click", () => {
+    resetPeak.textContent = "RESET CLICKED";
     peakLevel = 0;
     peakHold = 0;
 

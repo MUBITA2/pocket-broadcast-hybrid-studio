@@ -443,7 +443,7 @@ function setTally(id, status) {
     const peakMarker = document.getElementById("microphone-peak-marker");
     const clippingStatus = document.getElementById("microphone-clipping-status");
     const peakValue = document.getElementById("microphone-peak-value");
-    const resetPeak = document.getElementById("reset-microphone-peak");
+    
     
   if (!start || !mute || !volume || !status) return;
 
@@ -607,21 +607,7 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
     });
 
     volume.addEventListener("input", sync);
-    if (resetPeak) {
-    resetPeak.addEventListener("click", () => {
-    resetPeak.textContent = "RESET CLICKED";
-    peakLevel = 0;
-    peakHold = 0;
-
-    if (peakMarker) {
-      peakMarker.style.left = "0%";
-    }
-
-    if (peakValue) {
-      peakValue.textContent = "PEAK: 0%";
-    }
-  });
-    }
+    
     sync();
   },
   // CAMERA 01 SYSTEM

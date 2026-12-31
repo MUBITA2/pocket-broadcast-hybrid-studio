@@ -612,8 +612,13 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
     peakLevel = 0;
     peakHold = 0;
 
-    if (peakMarker) peakMarker.style.left = "0%";
-    if (peakValue) peakValue.textContent = "PEAK: 0%";
+    if (peakMarker) {
+      peakMarker.style.left = "0%";
+    }
+
+    if (peakValue) {
+      peakValue.textContent = "PEAK: 0%";
+    }
   });
     }
     sync();

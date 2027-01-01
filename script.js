@@ -2839,7 +2839,12 @@ const masterValue = document.getElementById("master-level-value");
 const masterPeak = document.getElementById("master-peak-value");
 const masterPeakMarker = document.getElementById("master-peak-marker");    
 const masterStatus = document.getElementById("master-clipping-status");
+// MASTER AUDIO CONTROLS
+const masterVolume = document.getElementById("master-volume");
+const masterMute = document.getElementById("master-mute");
+const masterAudioStatus = document.getElementById("master-audio-status");
 
+let masterMuted = false;
 let masterPeakLevel = 0;
 let masterMeterFrame = null;
 let masterAudioContext = null;
@@ -2939,28 +2944,60 @@ updateMasterMeter();
   }
 };
     const syncAudio = () => {
-      channels.forEach(channel => {
-        const { video, volume, mute, muted } = channel;
-        video.muted = true;
-        mute.textContent = muted ? "Unmute" : "Mute";
+  const output = program?.querySelector("video");
 
-        const previewVideo = preview?.querySelector("video");
-        if (previewVideo) previewVideo.muted = true;
+  if (output) {
+    connectMasterMeter(output);
 
-        const output = program?.querySelector("video");
-        if (output) {
-  connectMasterMeter(output);
-        }
-        if (output && video.getAttribute("src") &&
-            output.src === video.src) {
-         output.volume = Number(volume.value) / 100;
-          output.muted = muted;
-         output.play().catch(error => {
-  console.error("Program audio playback:", error);
-});
-        }
+    output.volume = masterMuted
+      ? 0
+      : Number(masterVolume.value) / 100;
+
+    output.muted = false;
+  }
+
+  const previewVideo = preview?.querySelector("video");
+  if (previewVideo) previewVideo.muted = true;
+
+  channels.forEach(channel => {
+    const { video, volume, mute, muted } = channel;
+
+    video.muted = true;
+    mute.textContent = muted ? "Unmute" : "Mute";
+
+    if (output && video.getAttribute("src") &&
+        output.src === video.src) {
+
+      output.volume = masterMuted
+        ? 0
+        : (Number(volume.value) / 100) *
+          (Number(masterVolume.value) / 100);
+
+      output.muted = muted;
+
+      output.play().catch(error => {
+        console.error("Program audio playback:", error);
       });
-    };
+    }
+  });
+};
+    // MASTER VOLUME AND MUTE CONTROL
+ const syncMasterAudio = () => {
+  syncAudio();
+  masterMute.textContent = masterMuted
+    ? "Unmute Master"
+    : "Mute Master";
+
+  masterAudioStatus.textContent = masterMuted
+    ? "MASTER OUTPUT MUTED"
+    : "MASTER OUTPUT ON";
+};
+masterVolume.addEventListener("input", syncMasterAudio);
+
+masterMute.addEventListener("click", () => {
+  masterMuted = !masterMuted;
+  syncMasterAudio();
+});
 
     channels.forEach(channel => {
       channel.volume.addEventListener("input", syncAudio);
@@ -2978,6 +3015,7 @@ updateMasterMeter();
       }
     }
     syncAudio();
+    syncMasterAudio();
   }
 };
     

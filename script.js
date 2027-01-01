@@ -11,6 +11,7 @@ const PocketBroadcast = {
     this.setupNavigation();
     this.setupSwitcher();
     this.setupMultiview();
+    this.setupScenePresets();
     this.setupPictureInPicture();
     this.setupCamera();
     this.setupCamera02();
@@ -431,7 +432,142 @@ function setTally(id, status) {
   console.log("MUBITA TV Multiview monitoring initialized.");
 
 }, // End setupMultiview()
+// PRODUCTION SCENE PRESETS
+setupScenePresets() {
+  const nameInput = document.getElementById("scene-preset-name");
+  const presetList = document.getElementById("scene-preset-list");
+  const saveButton = document.getElementById("save-scene-preset");
+  const loadButton = document.getElementById("load-scene-preset");
+  const deleteButton = document.getElementById("delete-scene-preset");
+  const message = document.getElementById("scene-preset-message");
 
+  if (!nameInput || !presetList || !saveButton ||
+      !loadButton || !deleteButton || !message) return;
+
+  const storageKey = "mubitaTVScenePresets";
+  const sourceIds = [
+    "camera-preview",
+    "camera-2-preview",
+    "camera-3-preview",
+    "camera-4-preview"
+  ];
+
+  let presets = {};
+
+  try {
+    presets = JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch (error) {
+    presets = {};
+  }
+
+  const getSourceId = screen => {
+    const media = screen?.querySelector("video, img");
+    if (!media) return null;
+
+    return sourceIds.find(id => {
+      const source = document.getElementById(id);
+      if (!source) return false;
+
+      if (source.tagName !== media.tagName) return false;
+
+      if (source.tagName === "VIDEO" && source.srcObject) {
+        return source.srcObject === media.srcObject;
+      }
+
+      return Boolean(
+        source.currentSrc &&
+        source.currentSrc === media.currentSrc
+      ) || Boolean(
+        source.src && source.src === media.src
+      );
+    }) || null;
+  };
+
+  const renderPresets = () => {
+    presetList.replaceChildren();
+
+    const names = Object.keys(presets);
+
+    if (!names.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No scenes saved";
+      presetList.appendChild(option);
+      return;
+    }
+
+    names.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      presetList.appendChild(option);
+    });
+  };
+
+  const savePresets = () => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(presets));
+      return true;
+    } catch (error) {
+      message.textContent = "Could not save scene presets.";
+      return false;
+    }
+  };
+
+  saveButton.addEventListener("click", () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      message.textContent = "Enter a scene name first.";
+      return;
+    }
+
+    const preview = document.querySelector(".preview-screen");
+    const program = document.querySelector(".program-screen");
+
+    presets[name] = {
+      preview: getSourceId(preview),
+      program: getSourceId(program)
+    };
+
+    if (!savePresets()) return;
+
+    renderPresets();
+    presetList.value = name;
+    message.textContent = `Scene "${name}" saved.`;
+  });
+
+  loadButton.addEventListener("click", () => {
+    const name = presetList.value;
+    const scene = presets[name];
+
+    if (!scene) {
+      message.textContent = "Select a saved scene first.";
+      return;
+    }
+
+    message.textContent =
+      "Scene assignments saved. Source recall is the next step.";
+  });
+
+  deleteButton.addEventListener("click", () => {
+    const name = presetList.value;
+
+    if (!name || !presets[name]) {
+      message.textContent = "Select a scene to delete.";
+      return;
+    }
+
+    delete presets[name];
+
+    if (!savePresets()) return;
+
+    renderPresets();
+    message.textContent = `Scene "${name}" deleted.`;
+  });
+
+  renderPresets();
+  console.log("MUBITA TV Scene Presets initialized.");
+},
 // MICROPHONE CHANNEL 01
   setupMicrophone() {
     const start = document.getElementById("start-microphone");

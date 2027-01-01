@@ -439,6 +439,7 @@ setupScenePresets() {
   const saveButton = document.getElementById("save-scene-preset");
   const loadButton = document.getElementById("load-scene-preset");
   const deleteButton = document.getElementById("delete-scene-preset");
+  const renameButton = document.getElementById("rename-scene-preset");
   const message = document.getElementById("scene-preset-message");
 
   if (!nameInput || !presetList || !saveButton ||
@@ -632,7 +633,47 @@ setupScenePresets() {
 
   message.textContent = `Scene "${name}" recalled.`;
  });
+renameButton.addEventListener("click", () => {
+  const oldName = presetList.value;
+  const newName = nameInput.value.trim();
+  const scene = presets[oldName];
 
+  if (!scene) {
+    message.textContent = "Select a scene to rename.";
+    return;
+  }
+
+  if (!newName) {
+    message.textContent = "Enter the new scene name.";
+    return;
+  }
+
+  if (newName === oldName) {
+    message.textContent = "The scene already has that name.";
+    return;
+  }
+
+  if (presets[newName]) {
+    message.textContent = "A scene with that name already exists.";
+    return;
+  }
+
+  presets[newName] = scene;
+  delete presets[oldName];
+
+  if (!savePresets()) {
+    delete presets[newName];
+    presets[oldName] = scene;
+    return;
+  }
+
+  renderPresets();
+  presetList.value = newName;
+  nameInput.value = newName;
+
+  message.textContent =
+    `Scene renamed to "${newName}".`;
+});
 deleteButton.addEventListener("click", () => {
   const name = presetList.value;
 

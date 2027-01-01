@@ -2799,6 +2799,7 @@ this.activeChannel =
   editButton,
   deleteButton
 );
+ channelList.appendChild(card);
       });
     };
 

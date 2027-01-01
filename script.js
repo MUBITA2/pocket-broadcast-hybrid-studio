@@ -2836,6 +2836,7 @@ if (contact && contactText) {
     // MASTER OUTPUT METER
 const masterBar = document.getElementById("master-level-bar");
 const masterValue = document.getElementById("master-level-value");
+    const masterDbValue = document.getElementById("master-db-value");
 const masterPeak = document.getElementById("master-peak-value");
 const masterPeakMarker = document.getElementById("master-peak-marker");    
 const masterStatus = document.getElementById("master-clipping-status");
@@ -2912,6 +2913,16 @@ const updateMasterMeter = () => {
 
   const rms = Math.sqrt(sum / meterData.length);
   const level = Math.min(100, Math.round(rms * 180));
+  const dbfs = rms > 0
+  ? 20 * Math.log10(rms)
+  : -Infinity;
+
+if (masterDbValue) {
+  masterDbValue.textContent =
+    Number.isFinite(dbfs)
+      ? dbfs.toFixed(1) + " dBFS"
+      : "-∞ dBFS";
+}
 
   if (masterBar) masterBar.style.width = level + "%";
   if (masterValue) masterValue.textContent = level + "%";

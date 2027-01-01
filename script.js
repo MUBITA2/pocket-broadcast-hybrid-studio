@@ -2654,6 +2654,17 @@ if (contact && contactText) {
     };
 
     let channels = loadChannels();
+    let activeChannelId = "";
+
+try {
+  activeChannelId =
+    localStorage.getItem("pocketBroadcastActiveChannel") || "";
+} catch (error) {
+  console.error("Could not load active channel:", error);
+}
+
+this.activeChannel =
+  channels.find(channel => channel.id === activeChannelId) || null;
 
     const saveChannels = () => {
       try {
@@ -2699,6 +2710,9 @@ if (contact && contactText) {
       "pocketBroadcastActiveChannel",
       channel.id
     );
+
+    this.activeChannel = channel;
+
   } catch (error) {
     console.error("Could not save active channel:", error);
     alert("Could not select this channel. Please try again.");
@@ -2714,7 +2728,7 @@ if (contact && contactText) {
     });
   }
 });
-
+    
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.textContent = "DELETE CHANNEL";

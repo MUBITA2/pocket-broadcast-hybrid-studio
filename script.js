@@ -2849,6 +2849,7 @@ const masterAudioStatus = document.getElementById("master-audio-status");
 let masterMuted = false;
 let masterPeakLevel = 0;
 let masterPeakWarningUntil = 0;
+let masterPeakWarningText = "PEAK SAFE";
 let masterMeterFrame = null;
 let masterAudioContext = null;
 let masterAnalyser = null;
@@ -2907,9 +2908,10 @@ const updateMasterMeter = () => {
   masterAnalyser.getByteTimeDomainData(meterData);
 
   let sum = 0;
-
+  let samplePeak = 0;
   for (let i = 0; i < meterData.length; i++) {
     const sample = (meterData[i] - 128) / 128;
+    samplePeak = Math.max(samplePeak, Math.abs(sample));
     sum += sample * sample;
   }
 
@@ -2918,7 +2920,9 @@ const updateMasterMeter = () => {
   const dbfs = rms > 0
   ? 20 * Math.log10(rms)
   : -Infinity;
-
+const peakDbfs = samplePeak > 0
+  ? 20 * Math.log10(samplePeak)
+  : -Infinity;
 if (masterDbValue) {
   masterDbValue.textContent =
     Number.isFinite(dbfs)
@@ -2942,17 +2946,19 @@ if (masterDbValue) {
     level >= 90 ? "CLIPPING WARNING" : "SIGNAL NORMAL";
 }
 
-if (dbfs >= -3) {
+if (peakDbfs >= -1) {
+  masterPeakWarningText = "PEAK CRITICAL";
   masterPeakWarningUntil = Date.now() + 2000;
+} else if (peakDbfs >= -3) {
+  masterPeakWarningText = "PEAK HIGH";
+  masterPeakWarningUntil = Date.now() + 2000;
+} else if (Date.now() >= masterPeakWarningUntil) {
+  masterPeakWarningText = "PEAK SAFE";
 }
 
 if (masterPeakWarning) {
-  masterPeakWarning.textContent =
-    Date.now() < masterPeakWarningUntil
-      ? (dbfs >= -1 ? "PEAK CRITICAL" : "PEAK HIGH")
-      : "PEAK SAFE";
+  masterPeakWarning.textContent = masterPeakWarningText;
 }
-
   masterMeterFrame = requestAnimationFrame(updateMasterMeter);
 };
 

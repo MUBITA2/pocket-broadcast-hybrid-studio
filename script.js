@@ -2699,7 +2699,10 @@ this.activeChannel =
         const description = document.createElement("p");
         description.textContent =
           channel.description || "No description provided.";
-
+       const createdDate = document.createElement("p");
+       createdDate.textContent = channel.createdAt
+        ? "Created: " + new Date(channel.createdAt).toLocaleString()
+         : "Creation date unavailable.";
         const openButton = document.createElement("button");
         openButton.type = "button";
         openButton.textContent = "OPEN STUDIO";
@@ -2788,14 +2791,14 @@ this.activeChannel =
           }
         });
         card.append(
-          title,
-          category,
-          description,
-          openButton,
-          editButton,
-          deleteButton
-        );
-        channelList.appendChild(card);
+  title,
+  category,
+  description,
+  createdDate,
+  openButton,
+  editButton,
+  deleteButton
+);
       });
     };
 

@@ -2840,6 +2840,7 @@ const masterValue = document.getElementById("master-level-value");
 const masterPeak = document.getElementById("master-peak-value");
 const masterPeakMarker = document.getElementById("master-peak-marker");    
 const masterStatus = document.getElementById("master-clipping-status");
+    const masterPeakWarning = document.getElementById("master-peak-warning");
 // MASTER AUDIO CONTROLS
 const masterVolume = document.getElementById("master-volume");
 const masterMute = document.getElementById("master-mute");
@@ -2935,10 +2936,19 @@ if (masterDbValue) {
     masterPeak.textContent = "PEAK: " + masterPeakLevel + "%";
   }
 
-  if (masterStatus) {
-    masterStatus.textContent =
-      level >= 90 ? "CLIPPING WARNING" : "SIGNAL NORMAL";
-  }
+ if (masterStatus) {
+  masterStatus.textContent =
+    level >= 90 ? "CLIPPING WARNING" : "SIGNAL NORMAL";
+}
+
+if (masterPeakWarning) {
+  masterPeakWarning.textContent =
+    dbfs >= -1
+      ? "PEAK CRITICAL"
+      : dbfs >= -3
+        ? "PEAK HIGH"
+        : "PEAK SAFE";
+}
 
   masterMeterFrame = requestAnimationFrame(updateMasterMeter);
 };

@@ -243,6 +243,38 @@
 <button id="stop-auto-swap" type="button">Stop Auto Swap</button>
           <span id="switcher-message">Switcher ready</span>
         </div>
+        <div class="scene-preset-controls">
+  <h3>Production Scene Presets</h3>
+
+  <label for="scene-preset-name">Scene Name</label>
+  <input
+    id="scene-preset-name"
+    type="text"
+    placeholder="Enter scene name"
+    maxlength="40"
+  >
+
+  <button id="save-scene-preset" type="button">
+    Save Current Scene
+  </button>
+
+  <label for="scene-preset-list">Saved Scenes</label>
+  <select id="scene-preset-list">
+    <option value="">No scenes saved</option>
+  </select>
+
+  <button id="load-scene-preset" type="button">
+    Recall Scene
+  </button>
+
+  <button id="delete-scene-preset" type="button">
+    Delete Scene
+  </button>
+
+  <span id="scene-preset-message">
+    Scene presets ready.
+  </span>
+        </div>
         <div class="green-screen-controls">
   <h3>Green Screen Studio</h3>
 

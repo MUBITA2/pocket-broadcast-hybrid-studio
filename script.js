@@ -537,33 +537,117 @@ setupScenePresets() {
   });
 
   loadButton.addEventListener("click", () => {
-    const name = presetList.value;
-    const scene = presets[name];
+  const name = presetList.value;
+  const scene = presets[name];
 
-    if (!scene) {
-      message.textContent = "Select a saved scene first.";
-      return;
+  if (!scene) {
+    message.textContent = "Select a saved scene first.";
+    return;
+  }
+
+  const preview = document.querySelector(".preview-screen");
+  const program = document.querySelector(".program-screen");
+
+  const getSource = id =>
+    id ? document.getElementById(id) : null;
+
+  const isReady = source => {
+    if (!source) return false;
+
+    if (source.tagName === "VIDEO") {
+      if (source.srcObject) {
+        return source.srcObject.getTracks().some(
+          track => track.readyState === "live"
+        );
+      }
+
+      return Boolean(source.currentSrc || source.src) &&
+        source.readyState >= 2;
     }
 
+    if (source.tagName === "IMG") {
+      return source.complete && source.naturalWidth > 0;
+    }
+
+    return false;
+  };
+
+  const previewSource = getSource(scene.preview);
+  const programSource = getSource(scene.program);
+
+  if (
+    (scene.preview && !isReady(previewSource)) ||
+    (scene.program && !isReady(programSource))
+  ) {
     message.textContent =
-      "Scene assignments saved. Source recall is the next step.";
-  });
+      "Reload missing media sources before recalling this scene.";
+    return;
+  }
 
-  deleteButton.addEventListener("click", () => {
-    const name = presetList.value;
+  const createOutput = source => {
+    if (!source) return null;
 
-    if (!name || !presets[name]) {
-      message.textContent = "Select a scene to delete.";
-      return;
+    const output = document.createElement(
+      source.tagName.toLowerCase()
+    );
+
+    if (source.tagName === "VIDEO") {
+      output.autoplay = true;
+      output.playsInline = true;
+      output.loop = source.loop;
+      output.muted = source.muted;
+      output.volume = source.volume;
+
+      if (source.srcObject) {
+        output.srcObject = source.srcObject;
+      } else {
+        output.src = source.currentSrc || source.src;
+        output.currentTime = source.currentTime || 0;
+      }
+
+      output.play().catch(() => {});
+    } else {
+      output.src = source.currentSrc || source.src;
     }
 
-    delete presets[name];
+    output.style.width = "100%";
+    output.style.height = "100%";
+    output.style.objectFit = "contain";
 
-    if (!savePresets()) return;
+    return output;
+  };
 
-    renderPresets();
-    message.textContent = `Scene "${name}" deleted.`;
-  });
+  const previewOutput = createOutput(previewSource);
+  const programOutput = createOutput(programSource);
+
+  preview.replaceChildren(
+    previewOutput ||
+    document.createTextNode("Select a source to preview.")
+  );
+
+  program.replaceChildren(
+    programOutput ||
+    document.createTextNode("Nothing is currently on air.")
+  );
+
+  message.textContent = `Scene "${name}" recalled.`;
+ });
+
+deleteButton.addEventListener("click", () => {
+  const name = presetList.value;
+
+  if (!name || !presets[name]) {
+    message.textContent = "Select a scene to delete.";
+    return;
+  }
+
+  delete presets[name];
+
+  if (!savePresets()) return;
+
+  renderPresets();
+  message.textContent = `Scene "${name}" deleted.`;
+});
 
   renderPresets();
   console.log("MUBITA TV Scene Presets initialized.");

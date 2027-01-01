@@ -2694,15 +2694,26 @@ if (contact && contactText) {
         openButton.textContent = "OPEN STUDIO";
 
         openButton.addEventListener("click", () => {
-          const production = document.getElementById("production");
+  try {
+    localStorage.setItem(
+      "pocketBroadcastActiveChannel",
+      channel.id
+    );
+  } catch (error) {
+    console.error("Could not save active channel:", error);
+    alert("Could not select this channel. Please try again.");
+    return;
+  }
 
-          if (production) {
-            production.scrollIntoView({
-              behavior: "smooth",
-              block: "start"
-            });
-          }
-        });
+  const production = document.getElementById("production");
+
+  if (production) {
+    production.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+});
 
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";

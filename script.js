@@ -2792,12 +2792,29 @@ if (contact && contactText) {
       }
 
       const channel = {
-        id: Date.now().toString() + Math.random().toString(16).slice(2),
-        name,
-        category,
-        description,
-        createdAt: new Date().toISOString()
-      };
+  id: Date.now().toString() + Math.random().toString(16).slice(2),
+  name,
+  category,
+  description,
+  createdAt: new Date().toISOString(),
+
+  studioProfile: {
+    recording: {
+      resolution: "1920x1080",
+      frameRate: 24
+    },
+    audio: {
+      masterVolume: 100,
+      muted: false
+    },
+    graphics: {
+      enabled: true
+    },
+    broadcast: {
+      status: "OFFLINE"
+    }
+  }
+};
 
       channels.push(channel);
 

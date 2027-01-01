@@ -2952,10 +2952,6 @@ if (masterPeakWarning) {
       ? (dbfs >= -1 ? "PEAK CRITICAL" : "PEAK HIGH")
       : "PEAK SAFE";
 }
-if (masterPeakWarning) {
-  masterPeakWarning.textContent = masterPeakWarningText;
-}
-
 
   masterMeterFrame = requestAnimationFrame(updateMasterMeter);
 };

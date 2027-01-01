@@ -2046,9 +2046,8 @@ stopButton.addEventListener("click", () => {
         await programVideo.play();
 
         const canvas = document.createElement("canvas");
-
-const maxWidth = 1280;
-const maxHeight = 720;
+const maxWidth = 1920;
+const maxHeight = 1080;
 
 const scale = Math.min(
   1,

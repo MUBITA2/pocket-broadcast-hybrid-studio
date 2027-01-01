@@ -2848,6 +2848,7 @@ const masterAudioStatus = document.getElementById("master-audio-status");
 
 let masterMuted = false;
 let masterPeakLevel = 0;
+let masterPeakWarningUntil = 0;
 let masterMeterFrame = null;
 let masterAudioContext = null;
 let masterAnalyser = null;
@@ -2941,14 +2942,20 @@ if (masterDbValue) {
     level >= 90 ? "CLIPPING WARNING" : "SIGNAL NORMAL";
 }
 
+if (dbfs >= -3) {
+  masterPeakWarningUntil = Date.now() + 2000;
+}
+
 if (masterPeakWarning) {
   masterPeakWarning.textContent =
-    dbfs >= -1
-      ? "PEAK CRITICAL"
-      : dbfs >= -3
-        ? "PEAK HIGH"
-        : "PEAK SAFE";
+    Date.now() < masterPeakWarningUntil
+      ? (dbfs >= -1 ? "PEAK CRITICAL" : "PEAK HIGH")
+      : "PEAK SAFE";
 }
+if (masterPeakWarning) {
+  masterPeakWarning.textContent = masterPeakWarningText;
+}
+
 
   masterMeterFrame = requestAnimationFrame(updateMasterMeter);
 };

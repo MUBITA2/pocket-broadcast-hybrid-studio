@@ -590,7 +590,53 @@
   <p id="broadcast-configuration-status">
     Broadcast configuration not completed.
   </p>
+<!-- BROADCAST ENCODER SETTINGS -->
+<div class="broadcast-encoder-settings">
 
+  <h3>VIDEO ENCODER SETTINGS</h3>
+
+  <label for="broadcast-resolution">
+    Output Resolution
+  </label>
+  <select id="broadcast-resolution">
+    <option value="3840x2160">3840 × 2160 (4K UHD)</option>
+    <option value="1920x1080">1920 × 1080 (Full HD)</option>
+    <option value="1280x720">1280 × 720 (HD)</option>
+    <option value="854x480">854 × 480 (SD)</option>
+  </select>
+
+  <label for="broadcast-frame-rate">
+    Frame Rate
+  </label>
+  <select id="broadcast-frame-rate">
+    <option value="24">24 FPS</option>
+    <option value="30">30 FPS</option>
+    <option value="60">60 FPS</option>
+  </select>
+
+  <label for="broadcast-video-bitrate">
+    Video Bitrate
+  </label>
+  <select id="broadcast-video-bitrate">
+    <option value="2500">2.5 Mbps</option>
+    <option value="4500">4.5 Mbps</option>
+    <option value="6000" selected>6 Mbps</option>
+    <option value="8000">8 Mbps</option>
+  </select>
+
+  <h3>AUDIO ENCODER SETTINGS</h3>
+
+  <label for="broadcast-audio-bitrate">
+    Audio Bitrate
+  </label>
+  <select id="broadcast-audio-bitrate">
+    <option value="128">128 kbps</option>
+    <option value="160">160 kbps</option>
+    <option value="192" selected>192 kbps</option>
+    <option value="256">256 kbps</option>
+  </select>
+
+</div>
         </div>
       </section>
 <section id="recordings" class="equipment-section">

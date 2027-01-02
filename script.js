@@ -2223,10 +2223,29 @@ setupProgramGraphics() {
         !playback || !download || !program) return;
 
     let recorder = null;
+    // BROADCAST ENCODER CONFIGURATION
+const encoderResolution =
+  document.getElementById("broadcast-resolution");
+
+const encoderFrameRate =
+  document.getElementById("broadcast-frame-rate");
+
+const encoderVideoBitrate =
+  document.getElementById("broadcast-video-bitrate");
+
+const encoderAudioBitrate =
+  document.getElementById("broadcast-audio-bitrate");
     let recordingStream = null;
     let recordingUrl = null;
     let animationFrame = null;
     let chunks = [];
+    // READ SELECTED BROADCAST ENCODER SETTINGS
+const getRecordingEncoderSettings = () => ({
+  resolution: encoderResolution?.value || "1920x1080",
+  frameRate: Number(encoderFrameRate?.value || 24),
+  videoBitrate: Number(encoderVideoBitrate?.value || 6000),
+  audioBitrate: Number(encoderAudioBitrate?.value || 192)
+});
     const recordingBar = document.createElement("div");
 recordingBar.style.cssText =
   "display:flex;flex-wrap:wrap;align-items:center;gap:8px;";
@@ -2254,7 +2273,7 @@ const updateTimer = () => {
     String(seconds % 60).padStart(2, "0");
 };
 
-startButton.addEventListener("click", () => {
+startButton.addEventListener("click", () => { 
   elapsed = 0;
   startedAt = 0;
   clearInterval(timerId);
@@ -2287,6 +2306,9 @@ stopButton.addEventListener("click", () => {
     logo.src = "./Mubita-tv-logo.png";
 
     startButton.addEventListener("click", async () => {
+      const encoderSettings = getRecordingEncoderSettings();
+
+console.log("MUBITA TV Recording Encoder:", encoderSettings);
       const programVideo = program.querySelector(":scope > video");
 
       if (!programVideo) {
@@ -2607,8 +2629,12 @@ if (contact && contactText) {
 
         drawFrame();
 
-       recordingStream = canvas.captureStream(24);
+       const recordingFrameRate = Math.min(
+     60,
+     Math.max(1, encoderSettings.frameRate || 24)
+ );
 
+   recordingStream = canvas.captureStream(recordingFrameRate);
         const videoAudio = programVideo.captureStream?.() ||
                            programVideo.mozCaptureStream?.();
 
@@ -2642,10 +2668,21 @@ if (contact && contactText) {
           MediaRecorder.isTypeSupported(format)
         );
 
-        recorder = supportedFormat
-          ? new MediaRecorder(recordingStream, { mimeType: supportedFormat })
-          : new MediaRecorder(recordingStream);
+        const encoderOptions = {
+  videoBitsPerSecond: encoderSettings.videoBitrate * 1000,
+  audioBitsPerSecond: encoderSettings.audioBitrate * 1000
+};
 
+if (supportedFormat) {
+  encoderOptions.mimeType = supportedFormat;
+}
+
+recorder = new MediaRecorder(recordingStream, encoderOptions);
+        console.log("Actual Recording Video Bitrate:",
+  recorder.videoBitsPerSecond);
+
+console.log("Actual Recording Audio Bitrate:",
+  recorder.audioBitsPerSecond);
         chunks = [];
 
         recorder.ondataavailable = event => {

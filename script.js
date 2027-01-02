@@ -3355,6 +3355,7 @@ masterMute.addEventListener("click", () => {
     syncMasterAudio();
   },
 
+
   // MUBITA TV BROADCAST SYSTEM
   setupBroadcast() {
     const broadcastName =
@@ -3372,72 +3373,101 @@ masterMute.addEventListener("click", () => {
     const status =
       document.getElementById("broadcast-configuration-status");
 
+    // BROADCAST ENCODER CONTROLS
+    const resolution =
+      document.getElementById("broadcast-resolution");
+
+    const frameRate =
+      document.getElementById("broadcast-frame-rate");
+
+    const videoBitrate =
+      document.getElementById("broadcast-video-bitrate");
+
+    const audioBitrate =
+      document.getElementById("broadcast-audio-bitrate");
+
     if (!broadcastName || !platform || !server ||
-        !streamKey || !status) {
+        !streamKey || !status || !resolution ||
+        !frameRate || !videoBitrate || !audioBitrate) {
       console.warn("Broadcast configuration controls not found.");
       return;
     }
- // BROADCAST CONFIGURATION VALIDATION
-const validateBroadcast = () => {
-  const name = broadcastName.value.trim();
-  const selectedPlatform = platform.value;
-  const serverUrl = server.value.trim();
-  const key = streamKey.value.trim();
 
-  if (!name || !selectedPlatform ||
-      !serverUrl || !key) {
-    status.textContent =
-      "CONFIGURATION INCOMPLETE";
-    return false;
+    // BROADCAST ENCODER SETTINGS
+    const getEncoderSettings = () => ({
+      resolution: resolution.value,
+      frameRate: Number(frameRate.value),
+      videoBitrate: Number(videoBitrate.value),
+      audioBitrate: Number(audioBitrate.value)
+    });
+
+    // BROADCAST CONFIGURATION VALIDATION
+    const validateBroadcast = () => {
+      const name = broadcastName.value.trim();
+      const selectedPlatform = platform.value;
+      const serverUrl = server.value.trim();
+      const key = streamKey.value.trim();
+
+      if (!name || !selectedPlatform ||
+          !serverUrl || !key) {
+        status.textContent =
+          "CONFIGURATION INCOMPLETE";
+        return false;
+      }
+
+      let validUrl = false;
+
+      try {
+        const parsedUrl = new URL(serverUrl);
+
+        validUrl = [
+          "https:",
+          "rtmp:",
+          "rtmps:"
+        ].includes(parsedUrl.protocol);
+      } catch (error) {
+        validUrl = false;
+      }
+
+      if (!validUrl) {
+        status.textContent =
+          "INVALID STREAM SERVER URL";
+        return false;
+      }
+
+      const encoder = getEncoderSettings();
+
+      status.textContent =
+        `CONFIGURATION READY — NOT CONNECTED
+        | ${encoder.resolution}
+        | ${encoder.frameRate} FPS
+        | Video: ${encoder.videoBitrate} kbps
+        | Audio: ${encoder.audioBitrate} kbps`;
+
+      return true;
+    };
+
+    [
+      broadcastName,
+      platform,
+      server,
+      streamKey,
+      resolution,
+      frameRate,
+      videoBitrate,
+      audioBitrate
+    ].forEach(control => {
+      control.addEventListener("input", validateBroadcast);
+      control.addEventListener("change", validateBroadcast);
+    });
+
+    validateBroadcast();
+
+    console.log("MUBITA TV Broadcast System initialized.");
   }
 
-  let validUrl = false;
-
-  try {
-    const parsedUrl = new URL(serverUrl);
-
-    validUrl = [
-      "https:",
-      "rtmp:",
-      "rtmps:"
-    ].includes(parsedUrl.protocol);
-  } catch (error) {
-    validUrl = false;
-  }
-
-  if (!validUrl) {
-    status.textContent =
-      "INVALID STREAM SERVER URL";
-    return false;
-  }
-
-  status.textContent =
-    "CONFIGURATION READY — NOT CONNECTED";
-
-  return true;
 };
 
-[
-  [
-  broadcastName,
-  platform,
-  server,
-  streamKey,
-  resolution,
-  frameRate,
-  videoBitrate,
-  audioBitrate
-].forEach(control => {
-  control.addEventListener("input", validateBroadcast);
-  control.addEventListener("change", validateBroadcast);
-});
-
-validateBroadcast();
-
-console.log("MUBITA TV Broadcast System initialized.");
-  }
-};
-    
 // START STUDIO
 document.addEventListener("DOMContentLoaded", () => {
   PocketBroadcast.initialize();

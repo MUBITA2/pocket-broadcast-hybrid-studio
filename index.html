@@ -544,8 +544,53 @@
             <h2>Broadcast Centre</h2>
           </div>
         </div>
-        <div class="placeholder-panel">
-          Streaming and broadcast connections will be developed here.
+        <div class="broadcast-control-panel">
+
+  <h3>BROADCAST CONFIGURATION</h3>
+
+  <label for="broadcast-name">
+    Broadcast Name
+  </label>
+  <input
+    id="broadcast-name"
+    type="text"
+    placeholder="Enter broadcast name"
+    maxlength="100"
+  >
+
+  <label for="broadcast-platform">
+    Streaming Platform
+  </label>
+  <select id="broadcast-platform">
+    <option value="">Select platform</option>
+    <option value="youtube">YouTube Live</option>
+    <option value="facebook">Facebook Live</option>
+    <option value="custom">Custom RTMP Server</option>
+  </select>
+
+  <label for="broadcast-server">
+    Server / Ingest URL
+  </label>
+  <input
+    id="broadcast-server"
+    type="url"
+    placeholder="Enter streaming server URL"
+  >
+
+  <label for="broadcast-stream-key">
+    Stream Key
+  </label>
+  <input
+    id="broadcast-stream-key"
+    type="password"
+    placeholder="Enter stream key"
+    autocomplete="off"
+  >
+
+  <p id="broadcast-configuration-status">
+    Broadcast configuration not completed.
+  </p>
+
         </div>
       </section>
 <section id="recordings" class="equipment-section">

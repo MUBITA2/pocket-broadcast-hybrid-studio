@@ -2320,11 +2320,27 @@ console.log("MUBITA TV Recording Encoder:", encoderSettings);
         status.textContent = "Canvas recording is not supported by this browser.";
         return;
       }
+// WAIT FOR PROGRAM VIDEO TO BECOME READY
+let videoReady = false;
 
-      if (!programVideo.videoWidth || !programVideo.videoHeight) {
-        status.textContent = "Wait for the Program video to load, then try again.";
-        return;
-      }
+for (let attempt = 0; attempt < 60; attempt++) {
+  if (
+    programVideo.videoWidth > 0 &&
+    programVideo.videoHeight > 0 &&
+    programVideo.readyState >= 2
+  ) {
+    videoReady = true;
+    break;
+  }
+
+  await new Promise(resolve => setTimeout(resolve, 50));
+}
+
+if (!videoReady) {
+  status.textContent =
+    "Program video is not ready. Please wait and try again.";
+  return;
+}
 
       try {
         await programVideo.play();

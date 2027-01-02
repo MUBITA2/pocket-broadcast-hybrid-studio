@@ -2328,10 +2328,11 @@ console.log("MUBITA TV Recording Encoder:", encoderSettings);
 
       try {
         await programVideo.play();
+const selectedResolution =
+  encoderSettings.resolution || "1920x1080";
 
-        const canvas = document.createElement("canvas");
-const maxWidth = 1920;
-const maxHeight = 1080;
+const [maxWidth, maxHeight] =
+  selectedResolution.split("x").map(Number);
 
 const scale = Math.min(
   1,

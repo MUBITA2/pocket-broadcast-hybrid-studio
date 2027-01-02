@@ -1344,76 +1344,220 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
       tone(330, 0.20, 0.15);
     };
 
-    const drawGlobe = (cx, cy, radius, angle) => {
-      ctx.save();
+    
+const drawGlobe = (cx, cy, radius, angle) => {
+  ctx.save();
 
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.clip();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
 
-      const ocean = ctx.createRadialGradient(
-        cx - radius * 0.4,
-        cy - radius * 0.5,
-        5,
-        cx,
-        cy,
-        radius * 1.3
-      );
+  // DEEP BLUE OCEAN
+  const ocean = ctx.createRadialGradient(
+    cx - radius * 0.4,
+    cy - radius * 0.5,
+    5,
+    cx,
+    cy,
+    radius * 1.3
+  );
 
-      ocean.addColorStop(0, "#48d5ff");
-      ocean.addColorStop(0.55, "#075ca8");
-      ocean.addColorStop(1, "#010b28");
+  ocean.addColorStop(0, "#48d5ff");
+  ocean.addColorStop(0.55, "#075ca8");
+  ocean.addColorStop(1, "#010b28");
 
-      ctx.fillStyle = ocean;
-      ctx.fillRect(
-        cx - radius,
-        cy - radius,
-        radius * 2,
-        radius * 2
-      );
+  ctx.fillStyle = ocean;
+  ctx.fillRect(
+    cx - radius,
+    cy - radius,
+    radius * 2,
+    radius * 2
+  );
 
-      ctx.strokeStyle = "rgba(160,225,255,0.65)";
-      ctx.lineWidth = 1.5;
+  // SIMPLIFIED CONTINENT MAP OUTLINES
+  const continents = [
+    // AFRICA
+    [
+      [-17, 37], [5, 37], [11, 32], [30, 31],
+      [33, 12], [43, 12], [41, -3], [35, -12],
+      [32, -25], [20, -35], [16, -29],
+      [10, -17], [1, -5], [-8, 5],
+      [-16, 15], [-17, 25], [-5, 35]
+    ],
 
-      // Rotating longitude lines
-      for (let i = 0; i < 6; i++) {
-        const width = Math.abs(
-          Math.sin(angle + i * Math.PI / 6)
-        ) * radius;
+    // EUROPE
+    [
+      [-10, 36], [0, 43], [10, 36], [20, 40],
+      [30, 45], [40, 55], [30, 65], [20, 70],
+      [10, 60], [0, 55], [-10, 50]
+    ],
 
-        ctx.beginPath();
-        ctx.ellipse(
-          cx, cy, Math.max(2, width), radius,
-          0, 0, Math.PI * 2
-        );
-        ctx.stroke();
+    // ASIA
+    [
+      [30, 45], [45, 55], [65, 60], [80, 70],
+      [110, 75], [140, 60], [150, 45],
+      [135, 35], [120, 20], [105, 5],
+      [90, 10], [75, 20], [60, 25],
+      [45, 30]
+    ],
+
+    // NORTH AMERICA
+    [
+      [-165, 65], [-145, 70], [-125, 55],
+      [-115, 45], [-100, 50], [-85, 45],
+      [-80, 25], [-95, 15], [-110, 25],
+      [-120, 35], [-135, 50], [-155, 55]
+    ],
+
+    // SOUTH AMERICA
+    [
+      [-80, 12], [-65, 10], [-50, 0],
+      [-45, -15], [-55, -30], [-65, -55],
+      [-75, -40], [-80, -15]
+    ],
+
+    // AUSTRALIA
+    [
+      [113, -12], [130, -10], [145, -20],
+      [153, -30], [140, -40], [120, -35],
+      [113, -25]
+    ],
+
+    // GREENLAND
+    [
+      [-50, 60], [-35, 65], [-40, 80],
+      [-55, 83], [-65, 75]
+    ]
+  ];
+
+  // SPHERICAL MAP PROJECTION
+  const project = (lon, lat) => {
+    const longitude =
+      (lon * Math.PI / 180) + angle;
+
+    const latitude = lat * Math.PI / 180;
+
+    const x =
+      cx + radius * Math.cos(latitude) *
+      Math.sin(longitude);
+
+    const y =
+      cy - radius * Math.sin(latitude);
+
+    const z =
+      Math.cos(latitude) * Math.cos(longitude);
+
+    return { x, y, z };
+  };
+
+  // DRAW CONTINENTS
+  continents.forEach(polygon => {
+    const points = polygon.map(point =>
+      project(point[0], point[1])
+    );
+
+    ctx.beginPath();
+
+    let drawing = false;
+
+    points.forEach((p, i) => {
+      if (p.z > 0.04) {
+        if (!drawing) {
+          ctx.moveTo(p.x, p.y);
+          drawing = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      } else {
+        drawing = false;
       }
+    });
 
-      // Latitude lines
-      for (let i = -2; i <= 2; i++) {
-        const y = cy + i * radius * 0.32;
-        const width = Math.sqrt(
-          Math.max(0, radius * radius -
-          (y - cy) * (y - cy))
-        );
+    ctx.closePath();
 
-        ctx.beginPath();
-        ctx.ellipse(
-          cx, y, width, radius * 0.13,
-          0, 0, Math.PI * 2
-        );
-        ctx.stroke();
-      }
+    ctx.fillStyle = "#55b875";
+    ctx.fill();
 
-      ctx.restore();
+    ctx.strokeStyle = "#a5f3c0";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
 
-      ctx.strokeStyle = "#75d9ff";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.stroke();
-    };
+  // LONGITUDE LINES
+  ctx.strokeStyle = "rgba(160,225,255,0.35)";
+  ctx.lineWidth = 1;
 
+  for (let i = 0; i < 6; i++) {
+    const width =
+      Math.abs(Math.sin(angle + i * Math.PI / 6)) *
+      radius;
+
+    ctx.beginPath();
+    ctx.ellipse(
+      cx, cy,
+      Math.max(2, width),
+      radius,
+      0, 0, Math.PI * 2
+    );
+    ctx.stroke();
+  }
+
+  // LATITUDE LINES
+  for (let i = -2; i <= 2; i++) {
+    const y = cy + i * radius * 0.32;
+
+    const width = Math.sqrt(
+      Math.max(
+        0,
+        radius * radius -
+        (y - cy) * (y - cy)
+      )
+    );
+
+    ctx.beginPath();
+    ctx.ellipse(
+      cx, y,
+      width,
+      radius * 0.13,
+      0, 0, Math.PI * 2
+    );
+    ctx.stroke();
+  }
+
+  // ATMOSPHERIC LIGHTING
+  const shade = ctx.createRadialGradient(
+    cx - radius * 0.3,
+    cy - radius * 0.3,
+    radius * 0.1,
+    cx,
+    cy,
+    radius * 1.2
+  );
+
+  shade.addColorStop(0, "rgba(255,255,255,0.08)");
+  shade.addColorStop(0.65, "rgba(0,0,20,0.05)");
+  shade.addColorStop(1, "rgba(0,0,20,0.8)");
+
+  ctx.fillStyle = shade;
+  ctx.fillRect(
+    cx - radius,
+    cy - radius,
+    radius * 2,
+    radius * 2
+  );
+
+  ctx.restore();
+
+  // GLOWING EARTH BORDER
+  ctx.strokeStyle = "#75d9ff";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+};
+
+    
     const drawLiveOpening = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 

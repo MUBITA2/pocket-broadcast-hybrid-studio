@@ -1234,90 +1234,7 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
         soundBus.connect(output);
         this.countdownAudioOutput = output.stream;
       }
-      if (soundContext.state === "suspended") {
-        soundContext.resume().catch(console.error);
-      }
-    };
 
-    const stopSound = () => {
-      soundNotes.forEach(note => {
-        try { note.stop(); } catch {}
-      });
-      soundNotes.clear();
-    };
-
-    const tone = (frequency, delay, duration, level = 0.25) => {
-      if (!soundContext || soundContext.state !== "running") return;
-      const now = soundContext.currentTime + delay;
-      const note = soundContext.createOscillator();
-      const gain = soundContext.createGain();
-
-      note.type = "sine";
-      note.frequency.value = frequency;
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(level, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      note.connect(gain);
-      gain.connect(soundBus);
-      soundNotes.add(note);
-      note.onended = () => {
-        soundNotes.delete(note);
-        note.disconnect();
-        gain.disconnect();
-      };
-      note.start(now);
-      note.stop(now + duration);
-    };
-
-    const playCountdownSound = remaining => {
-      if (remaining === lastSecond) return;
-      lastSecond = remaining;
-
-      if (remaining === 30) {
-        tone(220, 0, 0.45);
-        tone(330, 0.18, 0.45);
-        tone(440, 0.36, 0.65);
-      } else if (remaining <= 3 && remaining > 0) {
-        tone(880, 0, 0.22);
-      } else if (remaining <= 10 && remaining > 3) {
-        tone(440, 0, 0.09, 0.15);
-      } else if (remaining === 0) {
-        tone(660, 0, 0.35);
-        tone(880, 0.18, 0.65);
-      }
-    };
-    const continents = [
-      [[-165,65],[-130,70],[-110,55],[-85,50],
-       [-65,45],[-80,25],[-100,18],[-120,35],[-150,55]],
-      [[-80,10],[-50,5],[-35,-10],[-50,-30],
-       [-70,-55],[-80,-15]],
-      [[-17,35],[10,37],[35,30],[50,10],
-       [35,-35],[15,-35],[-5,-5],[-17,15]],
-      [[-10,36],[-10,60],[20,72],[65,70],
-       [120,55],[150,45],[125,15],[95,5],
-       [75,25],[45,30],[30,42]],
-      [[112,-12],[145,-10],[155,-28],
-       [135,-40],[112,-30]],
-      [[-55,60],[-20,70],[-35,83],[-60,80]]
-    ];
-
-    const globe = (cx, cy, r, angle) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-
-      const sea = ctx.createRadialGradient(
-        cx - r * 0.4, cy - r * 0.5, 0,
-        cx, cy, r * 1.3
-      );
-      sea.addColorStop(0, "#3fc9ff");
-      sea.addColorStop(0.5, "#075ca8");
-      sea.addColorStop(1, "#010b28");
-      ctx.fillStyle = sea;
-      ctx.fillRect(cx-r, cy-r, r*2, r*2);
-
-      const project = (lon, lat) => {
         const a = lon * Math.PI / 180 + angle;
         const b = lat * Math.PI / 180;
         return {
@@ -1385,46 +1302,325 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
       ctx.stroke();
     };
 
-    const draw = () => {
-      if (!active) return;
+        
+  // MUBITA TV PROFESSIONAL NEWS COUNTDOWN
+  setupNewsCountdown() {
+    const program = document.querySelector(".program-screen");
+    if (!program) return;
 
-      const elapsed = (performance.now() - started) / 1000;
-      const remaining = Math.max(0, 30 - Math.floor(elapsed));
-      const angle = elapsed * 0.22;
-      playCountdownSound(remaining);
+    const panel = document.createElement("div");
+    panel.className = "news-countdown-controls";
+    panel.innerHTML = `
+      <h3>MUBITA TV NEWS COUNTDOWN</h3>
+      <button type="button">Start 30s Countdown</button>
+      <button type="button">Restart Countdown</button>
+      <button type="button">Hide Countdown</button>
+      <label>
+        Countdown Volume
+        <input type="range" min="0" max="100" value="65">
+      </label>
+      <span>READY</span>
+    `;
 
-      ctx.clearRect(0, 0, 1280, 720);
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+    program.insertAdjacentElement("afterend", panel);
 
-      if (remaining === 0) {
-        ctx.fillStyle = "#dc2626";
-        ctx.fillRect(32, 32, 150, 48);
-        ctx.fillStyle = "white";
-        ctx.font = "bold 28px Arial";
-        ctx.fillText("● LIVE", 107, 57);
-        status.textContent = "LIVE";
+    const [start, restart, hide] =
+      panel.querySelectorAll("button");
+    const volumeControl = panel.querySelector("input");
+    const status = panel.querySelector("span");
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "news-countdown-canvas";
+    canvas.width = 1280;
+    canvas.height = 720;
+
+    Object.assign(canvas.style, {
+      position: "absolute",
+      inset: "0",
+      width: "100%",
+      height: "100%",
+      zIndex: "10",
+      pointerEvents: "none"
+    });
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let soundContext = null;
+    let soundBus = null;
+    let soundOutput = null;
+    let started = 0;
+    let frame = null;
+    let liveTimer = null;
+    let active = false;
+    let lastSecond = null;
+    const soundNotes = new Set();
+
+    const prepareSound = async () => {
+      const AudioEngine =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioEngine) {
+        throw new Error("Audio is not supported by this browser.");
+      }
+
+      if (!soundContext) {
+        soundContext = new AudioEngine();
+
+        soundBus = soundContext.createGain();
+        soundBus.connect(soundContext.destination);
+
+        soundOutput = soundContext.createMediaStreamDestination();
+        soundBus.connect(soundOutput);
+
+        this.countdownAudioOutput = soundOutput.stream;
+      }
+
+      soundBus.gain.value =
+        Number(volumeControl.value) / 100;
+
+      if (soundContext.state !== "running") {
+        await soundContext.resume();
+      }
+    };
+
+    const stopSound = () => {
+      soundNotes.forEach(note => {
+        try {
+          note.stop();
+        } catch {}
+      });
+
+      soundNotes.clear();
+    };
+
+    const tone = (
+      frequency,
+      duration = 0.2,
+      level = 0.2,
+      delay = 0
+    ) => {
+      if (!soundContext || soundContext.state !== "running") {
         return;
       }
 
-      const bg = ctx.createLinearGradient(0, 0, 1280, 720);
-      bg.addColorStop(0, "#020b22");
-      bg.addColorStop(0.5, "#063d79");
-      bg.addColorStop(1, "#080c24");
-      ctx.fillStyle = bg;
+      const now = soundContext.currentTime + delay;
+      const oscillator = soundContext.createOscillator();
+      const gain = soundContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + duration
+      );
+
+      oscillator.connect(gain);
+      gain.connect(soundBus);
+
+      soundNotes.add(oscillator);
+
+      oscillator.onended = () => {
+        soundNotes.delete(oscillator);
+        oscillator.disconnect();
+        gain.disconnect();
+      };
+
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.05);
+    };
+
+    const playCountdownSound = remaining => {
+      if (remaining === lastSecond) return;
+      lastSecond = remaining;
+
+      if (remaining === 0) {
+        // ORIGINAL MUBITA TV OPENING STING
+        tone(392, 0.75, 0.28, 0);
+        tone(523, 0.85, 0.28, 0.18);
+        tone(659, 1.0, 0.30, 0.36);
+        tone(784, 1.2, 0.32, 0.58);
+        return;
+      }
+
+      if (remaining <= 3) {
+        const frequencies = {
+          3: 660,
+          2: 784,
+          1: 988
+        };
+
+        tone(frequencies[remaining], 0.38, 0.30);
+        return;
+      }
+
+      if (remaining <= 10) {
+        tone(660 + (10 - remaining) * 22, 0.20, 0.24);
+        return;
+      }
+
+      if (remaining <= 20) {
+        tone(440, 0.16, 0.19);
+        return;
+      }
+
+      tone(330, 0.20, 0.15);
+    };
+
+    const drawGlobe = (cx, cy, radius, angle) => {
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const ocean = ctx.createRadialGradient(
+        cx - radius * 0.4,
+        cy - radius * 0.5,
+        5,
+        cx,
+        cy,
+        radius * 1.3
+      );
+
+      ocean.addColorStop(0, "#48d5ff");
+      ocean.addColorStop(0.55, "#075ca8");
+      ocean.addColorStop(1, "#010b28");
+
+      ctx.fillStyle = ocean;
+      ctx.fillRect(
+        cx - radius,
+        cy - radius,
+        radius * 2,
+        radius * 2
+      );
+
+      ctx.strokeStyle = "rgba(160,225,255,0.65)";
+      ctx.lineWidth = 1.5;
+
+      // Rotating longitude lines
+      for (let i = 0; i < 6; i++) {
+        const width = Math.abs(
+          Math.sin(angle + i * Math.PI / 6)
+        ) * radius;
+
+        ctx.beginPath();
+        ctx.ellipse(
+          cx, cy, Math.max(2, width), radius,
+          0, 0, Math.PI * 2
+        );
+        ctx.stroke();
+      }
+
+      // Latitude lines
+      for (let i = -2; i <= 2; i++) {
+        const y = cy + i * radius * 0.32;
+        const width = Math.sqrt(
+          Math.max(0, radius * radius -
+          (y - cy) * (y - cy))
+        );
+
+        ctx.beginPath();
+        ctx.ellipse(
+          cx, y, width, radius * 0.13,
+          0, 0, Math.PI * 2
+        );
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      ctx.strokeStyle = "#75d9ff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+
+    const drawLiveOpening = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(2,11,34,0.96)";
+      ctx.fillRect(0, 0, 1280, 720);
+
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(32, 32, 180, 58);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 30px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("● LIVE", 122, 62);
+
+      ctx.font = "bold 58px Arial";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("MUBITA TV NEWS", 640, 330);
+
+      ctx.font = "bold 32px Arial";
+      ctx.fillStyle = "#55c9ff";
+      ctx.fillText("WE ARE LIVE", 640, 410);
+    };
+
+    const draw = () => {
+      if (!active) return;
+
+      const elapsed =
+        (performance.now() - started) / 1000;
+
+      const remaining = Math.max(
+        0,
+        30 - Math.floor(elapsed)
+      );
+
+      playCountdownSound(remaining);
+
+      ctx.clearRect(0, 0, 1280, 720);
+
+      if (remaining === 0) {
+        drawLiveOpening();
+        status.textContent = "LIVE — Opening sequence";
+
+        active = false;
+
+        liveTimer = setTimeout(() => {
+          canvas.remove();
+          status.textContent = "LIVE — Program source revealed";
+        }, 2500);
+
+        return;
+      }
+
+      const background = ctx.createLinearGradient(
+        0, 0, 1280, 720
+      );
+
+      background.addColorStop(0, "#020b22");
+      background.addColorStop(0.5, "#063d79");
+      background.addColorStop(1, "#080c24");
+
+      ctx.fillStyle = background;
       ctx.fillRect(0, 0, 1280, 720);
 
       const sweep = (elapsed * 110) % 1800 - 300;
+
       ctx.save();
       ctx.translate(sweep, 0);
       ctx.transform(1, 0, -0.55, 1, 0, 0);
+
       ctx.fillStyle = "rgba(40,170,255,0.12)";
       ctx.fillRect(0, 0, 180, 720);
+
       ctx.fillStyle = "#dc2626";
       ctx.fillRect(180, 0, 7, 720);
       ctx.restore();
 
-      globe(640, 230, 135, angle);
+      drawGlobe(640, 230, 135, elapsed * 0.22);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 54px Arial";
@@ -1434,19 +1630,32 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
       ctx.fillStyle = "#a5ddff";
       ctx.fillText("BROADCAST STARTING IN", 640, 480);
 
-      ctx.fillStyle = remaining <= 10 ? "#ff4545" : "#ffffff";
+      ctx.fillStyle =
+        remaining <= 10 ? "#ff4545" : "#ffffff";
+
       ctx.font = "bold 88px monospace";
       ctx.fillText(
         "00:" + String(remaining).padStart(2, "0"),
-        640, 555
+        640,
+        555
       );
 
       ctx.fillStyle = "#142c4b";
       ctx.fillRect(240, 650, 800, 10);
-      ctx.fillStyle = remaining <= 10 ? "#ef4444" : "#38bdf8";
-      ctx.fillRect(240, 650, 800 * remaining / 30, 10);
 
-      status.textContent = `00:${String(remaining).padStart(2, "0")}`;
+      ctx.fillStyle =
+        remaining <= 10 ? "#ef4444" : "#38bdf8";
+
+      ctx.fillRect(
+        240,
+        650,
+        800 * remaining / 30,
+        10
+      );
+
+      status.textContent =
+        "00:" + String(remaining).padStart(2, "0");
+
       frame = requestAnimationFrame(draw);
     };
 
@@ -1456,32 +1665,57 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
       }
     };
 
-    const begin = () => {
-            prepareSound();
-     
-      lastSecond = null;
+    const begin = async () => {
       cancelAnimationFrame(frame);
+      clearTimeout(liveTimer);
+      stopSound();
+
+      canvas.remove();
+
+      try {
+        await prepareSound();
+      } catch (error) {
+        status.textContent = "Audio unavailable: " + error.message;
+        return;
+      }
+
+      lastSecond = null;
       active = true;
       started = performance.now();
+
       program.style.position = "relative";
       restore();
+
+      status.textContent = "Countdown started";
       draw();
     };
 
-    start.onclick = begin;
-    restart.onclick = begin;
+    volumeControl.addEventListener("input", () => {
+      if (soundBus) {
+        soundBus.gain.value =
+          Number(volumeControl.value) / 100;
+      }
+    });
 
-    hide.onclick = () => {
-            stopSound();
+    start.addEventListener("click", begin);
+    restart.addEventListener("click", begin);
+
+    hide.addEventListener("click", () => {
       active = false;
       cancelAnimationFrame(frame);
+      clearTimeout(liveTimer);
+      stopSound();
+
       canvas.remove();
-      status.textContent = "Hidden";
-    };
+      status.textContent = "Countdown hidden";
+    });
 
     new MutationObserver(restore)
       .observe(program, { childList: true });
+
+    console.log("MUBITA TV Professional News Countdown ready.");
   },
+
   // NEWS BROADCAST GRAPHICS
   setupNewsGraphics() {
     const headlineInput = document.getElementById("news-headline");

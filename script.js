@@ -3418,10 +3418,15 @@ const validateBroadcast = () => {
 };
 
 [
+  [
   broadcastName,
   platform,
   server,
-  streamKey
+  streamKey,
+  resolution,
+  frameRate,
+  videoBitrate,
+  audioBitrate
 ].forEach(control => {
   control.addEventListener("input", validateBroadcast);
   control.addEventListener("change", validateBroadcast);

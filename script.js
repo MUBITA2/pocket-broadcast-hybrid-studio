@@ -3377,8 +3377,59 @@ masterMute.addEventListener("click", () => {
       console.warn("Broadcast configuration controls not found.");
       return;
     }
+ // BROADCAST CONFIGURATION VALIDATION
+const validateBroadcast = () => {
+  const name = broadcastName.value.trim();
+  const selectedPlatform = platform.value;
+  const serverUrl = server.value.trim();
+  const key = streamKey.value.trim();
 
-    console.log("MUBITA TV Broadcast System initialized.");
+  if (!name || !selectedPlatform ||
+      !serverUrl || !key) {
+    status.textContent =
+      "CONFIGURATION INCOMPLETE";
+    return false;
+  }
+
+  let validUrl = false;
+
+  try {
+    const parsedUrl = new URL(serverUrl);
+
+    validUrl = [
+      "https:",
+      "rtmp:",
+      "rtmps:"
+    ].includes(parsedUrl.protocol);
+  } catch (error) {
+    validUrl = false;
+  }
+
+  if (!validUrl) {
+    status.textContent =
+      "INVALID STREAM SERVER URL";
+    return false;
+  }
+
+  status.textContent =
+    "CONFIGURATION READY — NOT CONNECTED";
+
+  return true;
+};
+
+[
+  broadcastName,
+  platform,
+  server,
+  streamKey
+].forEach(control => {
+  control.addEventListener("input", validateBroadcast);
+  control.addEventListener("change", validateBroadcast);
+});
+
+validateBroadcast();
+
+console.log("MUBITA TV Broadcast System initialized.");
   }
 };
     

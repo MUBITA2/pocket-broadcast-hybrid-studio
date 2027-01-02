@@ -20,6 +20,7 @@ const PocketBroadcast = {
     this.setupAudioMixer();
     this.setupMicrophone();
     this.setupRecording();
+    this.setupBroadcast();
     this.setupChannelManager();
     this.setupNewsGraphics();
     this.setupNewsCountdown();
@@ -3350,8 +3351,34 @@ masterMute.addEventListener("click", () => {
         });
       }
     }
-    syncAudio();
+        syncAudio();
     syncMasterAudio();
+  },
+
+  // MUBITA TV BROADCAST SYSTEM
+  setupBroadcast() {
+    const broadcastName =
+      document.getElementById("broadcast-name");
+
+    const platform =
+      document.getElementById("broadcast-platform");
+
+    const server =
+      document.getElementById("broadcast-server");
+
+    const streamKey =
+      document.getElementById("broadcast-stream-key");
+
+    const status =
+      document.getElementById("broadcast-configuration-status");
+
+    if (!broadcastName || !platform || !server ||
+        !streamKey || !status) {
+      console.warn("Broadcast configuration controls not found.");
+      return;
+    }
+
+    console.log("MUBITA TV Broadcast System initialized.");
   }
 };
     

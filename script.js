@@ -1571,9 +1571,9 @@ if (peakValue) peakValue.textContent = "PEAK: " + peakLevel + "%";
         (performance.now() - started) / 1000;
 
       const remaining = Math.max(
-        0,
-        30 - Math.floor(elapsed)
-      );
+      0,
+     30 - Math.floor(elapsed)
+    );
 
       playCountdownSound(remaining);
 

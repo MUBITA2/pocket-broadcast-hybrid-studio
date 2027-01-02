@@ -861,3 +861,47 @@ footer {
 #microphone-clipping-status.clipping-warning {
   color: #ef4444;
 }
+/* MUBITA TV BROADCAST CONFIGURATION */
+
+.broadcast-control-panel {
+  background: #111c2e;
+  border: 1px solid #26364d;
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.broadcast-control-panel h3 {
+  color: #38bdf8;
+  margin-bottom: 22px;
+}
+
+.broadcast-control-panel label {
+  display: block;
+  margin: 16px 0 8px;
+  color: #dbeafe;
+  font-weight: 600;
+}
+
+.broadcast-control-panel input,
+.broadcast-control-panel select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #080d18;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+#broadcast-configuration-status {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #38bdf8;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
